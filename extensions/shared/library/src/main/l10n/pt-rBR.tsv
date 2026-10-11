@@ -1,0 +1,563 @@
+# Brazilian Portuguese for HushTelegram: the English key, a tab, the translation. One row per string.
+# context: Chat-list-only story controls and immutable hook coverage.
+Hide Stories	Ocultar Stories
+Removes the story bar above your chats, the rings around profile pictures and the Post Story button. Profile stories and archives stay.	Remove a barra de stories acima das suas conversas, os anéis ao redor das fotos de perfil e o botão de publicar story. Os stories nos perfis e os arquivados continuam disponíveis.
+story list requests	solicitações da lista de stories
+chat-list story bar	barra de stories da lista de conversas
+Post Story button	botão de publicar um story
+avatar story rings	anéis de stories nos avatares
+avatar story taps	toques de stories nos avatares
+# After editing, run python scripts/gen-l10n.py from the repository root.
+%1$d item in that file isn't a setting this version of HushTelegram knows, so it'll be left out.	%1$d item desse arquivo não é uma configuração conhecida por esta versão do HushTelegram e será ignorado.
+%1$d items in that file aren't settings this version of HushTelegram knows, so they'll be left out.	%1$d itens desse arquivo não são configurações conhecidas por esta versão do HushTelegram e serão ignorados.
+%1$d switch will change.	%1$d opção será alterada.
+%1$d switches will change.	%1$d opções serão alteradas.
+%1$s. It was set when you patched, so Pause can't turn it off. To get rid of it, patch again without that patch.	%1$s. Isso foi definido ao aplicar o patch, então Pausar não consegue desligar. Para se livrar disso, aplique o patch de novo sem esse patch.
+%1$s. They were set when you patched, so Pause can't turn them off. To get rid of one, patch again without the patch named in brackets after it.	%1$s. Eles foram definidos ao aplicar o patch, então Pausar não consegue desligá-los. Para se livrar de um, aplique o patch de novo sem o patch citado entre parênteses depois dele.
+A diagnostic report is already being saved.	Um relatório de diagnóstico já está sendo salvo.
+A file named %1$s in %2$s paused HushTelegram.	Um arquivo chamado %1$s em %2$s pausou o HushTelegram.
+About	Sobre
+Android 11 and older don't say which links open here. Tap to open this app's settings, then Open by default.	O Android 11 e as versões anteriores não informam quais links abrem aqui. Toque para abrir as configurações deste app e depois Abrir por padrão.
+Back	Voltar
+Cancel	Cancelar
+Loads your switches, filter lists and sticker size from a saved file. You see which switches it will change before anything is applied. It applies to all accounts.	Carrega suas opções, listas de filtros e tamanho dos stickers de um arquivo salvo. Você vê quais opções vão mudar antes de aplicar qualquer coisa. Vale para todas as contas.
+Clear diagnostic data	Limpar dados de diagnóstico
+Copy a short report or save the full one to Download/Morphe. Links, IDs and sign-in details are left out. Look it over before sharing.	Copie um relatório curto ou salve o completo em Download/Morphe. Links, IDs e dados de login ficam de fora. Dê uma olhada antes de compartilhar.
+Copy quick report	Copiar relatório rápido
+Couldn't import or restore old settings. Check the switches.	Não foi possível importar nem restaurar. Confira as opções.
+Couldn't import the settings. Nothing was changed.	Não foi possível importar as configurações. Nada foi alterado.
+Couldn't open that file. Nothing was changed.	Não foi possível abrir esse arquivo. Nada foi alterado.
+Couldn't open the file picker. Try again.	Não foi possível abrir o seletor de arquivos. Tente de novo.
+Couldn't put back the diagnostic data. Try again.	Não foi possível restaurar os dados de diagnóstico. Tente de novo.
+Couldn't save the settings file. Try again.	Não foi possível salvar o arquivo de configurações. Tente de novo.
+Couldn't start that. Try again in a moment.	Não foi possível iniciar isso. Tente de novo em instantes.
+Couldn't start the report export. Try again in a moment.	Não foi possível iniciar a exportação do relatório. Tente de novo em instantes.
+Couldn't turn HushTelegram back on. Try again.	Não foi possível reativar o HushTelegram. Tente novamente.
+Debug logging	Registro de depuração
+Diagnostic data cleared. Tap again to put it back.	Dados de diagnóstico apagados. Toque de novo para restaurá-los.
+Diagnostic data put back.	Dados de diagnóstico restaurados.
+Diagnostic report copied to the clipboard.	Relatório de diagnóstico copiado para a área de transferência.
+Clears the activity log and patch checks that a report would include.	Limpa o registro de atividade e as verificações do patch que um relatório incluiria.
+Every switch except Debug logging acts as if it were off. Your choices stay saved. Edits made when you patched stay in.	Todas as opções, menos Registro de depuração, funcionam como se estivessem desligadas. Suas escolhas continuam salvas. As alterações feitas ao aplicar o patch continuam valendo.
+Export diagnostic report	Exportar relatório de diagnóstico
+Export settings	Exportar configurações
+After Telegram restarts, every switch except Debug logging acts as if it were off. Your choices stay saved. Edits made when you patched stay in.	Depois que o Telegram reinicia, todas as opções, menos Registro de depuração, funcionam como se estivessem desligadas. Suas escolhas continuam salvas. As alterações feitas ao aplicar o patch continuam valendo.
+Hide ads	Ocultar anúncios
+Links, updates, backup and more	Links, atualizações, backup e mais
+Privacy	Privacidade
+Saves your switches, filter lists and sticker size to a file, for all accounts in this Telegram app. Pause, Debug logging, the HushTelegram release check, UnifiedPush and Folders by chat type stay out.	Salva suas opções, listas de filtros e tamanho dos stickers em um arquivo, para todas as contas deste app do Telegram. Pausa, Registro de depuração, a busca por versões do HushTelegram, UnifiedPush e Pastas por tipo de chat ficam de fora.
+Settings exported but not checked. Open the file to make sure.	Configurações exportadas sem conferência. Abra o arquivo para conferir.
+That app is slow to answer. Nothing was changed. Try again.	Esse app demora a responder. Nada foi alterado. Tente de novo.
+That file's app still hasn't answered. Try again later.	O app desse arquivo ainda não respondeu. Tente de novo mais tarde.
+That app is slow. It may still save the file, so check it.	Esse app está lento. Ele ainda pode salvar o arquivo, então confira.
+The file %1$s couldn't be removed. Delete it from %2$s, then tap Resume again.	Não foi possível remover o arquivo %1$s. Exclua-o de %2$s e toque em Retomar de novo.
+Saved, but the file doesn't match. Save it again as a new file.	Salvo, mas o arquivo não confere. Salve de novo como um arquivo novo.
+Until you resume, every switch except Debug logging acts as if it were off. Your choices stay saved. Edits made when you patched stay in.	Até você retomar, todas as opções, menos Registro de depuração, funcionam como se estivessem desligadas. Suas escolhas continuam salvas. As alterações feitas ao aplicar o patch continuam valendo.
+Full report saved to %1$s	Relatório completo salvo em %1$s
+The GPL-3.0 license, and credits for the projects HushTelegram is built on	A licença GPL-3.0 e os créditos dos projetos em que o HushTelegram se baseia
+HushTelegram is on	O HushTelegram está ativo
+HushTelegram is paused	O HushTelegram está pausado
+HushTelegram settings	Configurações do HushTelegram
+HushTelegram settings couldn't open	Não foi possível abrir as configurações do HushTelegram
+Import	Importar
+Import settings	Importar configurações
+Importing settings	Importando as configurações
+Licenses	Licenças
+Links	Links
+OK	OK
+Pause HushTelegram	Pausar o HushTelegram
+Reading the settings file	Lendo o arquivo de configurações
+Retry	Tentar novamente
+Save full report	Salvar relatório completo
+Check for new HushTelegram releases	Procurar novas versões do HushTelegram
+Once a day, when Telegram starts, checks GitHub for a newer HushTelegram and shows it at the top of these settings. Nothing is downloaded.	Uma vez por dia, quando o Telegram inicia, procura no GitHub um HushTelegram mais novo e mostra no topo destas configurações. Nada é baixado.
+Check now	Verificar agora
+Checks GitHub for the newest release right now, even if the switch above is off.	Consulta o GitHub agora mesmo para ver a versão mais nova, mesmo que a opção acima esteja desligada.
+Checking GitHub now.	Consultando o GitHub agora.
+HushTelegram %1$s is out. Update it in Morphe Manager.	O HushTelegram %1$s está disponível. Atualize-o pelo Morphe Manager.
+You have the newest HushTelegram release.	Você já está usando a versão mais nova do HushTelegram.
+The newest HushTelegram release is %1$s.	A versão mais nova do HushTelegram é %1$s.
+Couldn't reach GitHub. Try again later.	Não foi possível conectar-se ao GitHub. Tente novamente mais tarde.
+GitHub is blocking checks from this network for now. Try again later.	O GitHub está bloqueando verificações desta rede por enquanto. Tente de novo mais tarde.
+GitHub sent a reply HushTelegram couldn't read. Try again later.	O GitHub enviou uma resposta que o HushTelegram não conseguiu ler. Tente de novo mais tarde.
+Saving the settings file	Salvando o arquivo de configurações
+Settings couldn't open	Não foi possível abrir as configurações
+Settings couldn't refresh. Reopen settings and try again.	As configurações não atualizaram. Reabra-as e tente de novo.
+Settings exported.	Configurações exportadas.
+Settings imported. %1$d switch changed.	Configurações importadas. %1$d opção foi alterada.
+Settings imported. %1$d switches changed.	Configurações importadas. %1$d opções foram alteradas.
+Source code and issues	Código-fonte e relatos de problemas
+Stays in while paused	O que continua ativo na pausa
+Tap to turn it back on.	Toque para reativar.
+That file is too big for a settings file. Nothing was changed.	Esse arquivo é grande demais para configurações. Nada foi alterado.
+That file isn't readable text. Nothing was changed.	Esse arquivo não é um texto legível. Nada foi alterado.
+That file lists a setting twice. Nothing was changed.	Esse arquivo repete uma configuração. Nada foi alterado.
+That isn't a HushTelegram settings file. Nothing was changed.	Isso não é um arquivo de configurações do HushTelegram. Nada foi alterado.
+A value in that file can't be read. Nothing was changed.	Não dá para ler um valor desse arquivo. Nada foi alterado.
+That file is damaged. Download it again. Nothing was changed.	Esse arquivo está danificado. Baixe de novo. Nada foi alterado.
+Update HushTelegram to read that file. Nothing was changed.	Atualize o HushTelegram para ler esse arquivo. Nada foi alterado.
+The report couldn't be saved yet. Try again in a moment.	O relatório ainda não pôde ser salvo. Tente de novo daqui a pouco.
+The diagnostic report couldn't be saved. Try again.	Não foi possível salvar o relatório de diagnóstico. Tente de novo.
+The file %1$s couldn't be removed. Delete it from %2$s to turn HushTelegram back on.	Não foi possível remover o arquivo %1$s. Exclua-o de %2$s para reativar o HushTelegram.
+Couldn't remove %1$s. Delete it by hand.	Não foi possível remover %1$s. Exclua-o manualmente.
+Couldn't save that. It's back to the saved value. Try again.	Não foi possível salvar. Voltou ao valor salvo. Tente de novo.
+There's no diagnostic data to clear.	Não há dados de diagnóstico para limpar.
+There's no diagnostic data to put back.	Não há dados de diagnóstico para restaurar.
+This phone has no file picker, so you can't choose a file here.	Este celular não tem seletor de arquivos, então não dá para escolher um.
+Version	Versão
+Records what HushTelegram does and shows error messages, to help with a bug report. Leave it off for everyday use.	Registra o que o HushTelegram faz e mostra mensagens de erro, para ajudar em um relatório de problema. Deixe desligado no uso diário.
+You paused HushTelegram.	Você pausou o HushTelegram.
+Your switches already match that file, so nothing will change.	Suas opções já correspondem às desse arquivo, então nada será alterado.
+Copy a short report to the clipboard.	Copie um relatório curto para a área de transferência.
+Save the full report in Download/Morphe.	Salve o relatório completo em Download/Morphe.
+Settings imported.	Configurações importadas.
+Can't open the link. Go to %1$s.	Não dá para abrir o link. Vá para %1$s.
+# context: Separate pages under More settings. Settings backup contains export and import; Diagnostics contains logging and diagnostic data controls.
+Settings backup	Backup de configurações
+Diagnostics	Diagnóstico
+Updates	Atualizações
+Jump to a section	Ir para uma seção
+Go straight to one group of settings. Back returns to where you were.	Vá diretamente para um grupo de configurações. Voltar leva você de volta ao ponto em que estava.
+Browse settings	Explorar configurações
+More settings	Mais configurações
+No matching settings	Nenhuma configuração encontrada
+%1$d setting found	%1$d configuração encontrada
+%1$d settings found	%1$d configurações encontradas
+Try a different word or clear the search.	Tente outra palavra ou limpe a busca.
+Search settings	Buscar configurações
+Clear search	Limpar busca
+Your switches are working.	Suas opções estão funcionando.
+Pause	Pausar
+Resume	Retomar
+Undo	Desfazer
+Supported links	Links compatíveis
+Opening supported links is off for this app in Android's settings. Tap to turn it on.	“Abrir links compatíveis” está desativado para este app nas configurações do Android. Toque para ativar.
+Android didn't say which links open here. Tap to check in Android's settings.	O Android não informou quais links abrem aqui. Toque para conferir nas configurações do Android.
+Selecting links by hand	Selecionar links manualmente
+
+A change here applies after Telegram restarts.	Uma alteração daqui vale depois que o Telegram reiniciar.
+Android opens t.me links in this Telegram app only if you select their addresses on its Open by default page. Other link settings don't change.	O Android abre links t.me neste app do Telegram só se você selecionar os endereços deles na página Abrir por padrão do app. As outras configurações de links não mudam.
+Android verified this app for Telegram's web addresses, so their links open here.	O Android verificou este app para os endereços web do Telegram, então os links deles abrem aqui.
+App settings didn't open. Try App info, then Open by default.	As configurações do app não abriram. Tente Info do app e Abrir por padrão.
+Removes sponsored messages in channels, sponsored accounts in search and ads in videos. They're never loaded, so none count as seen.	Remove mensagens patrocinadas em canais, contas patrocinadas na busca e anúncios em vídeos. Eles nunca são carregados, então nenhum conta como visto.
+HushTelegram %1$s on Telegram %2$s	HushTelegram %1$s no Telegram %2$s
+HushTelegram %1$s is made for Telegram %2$s.	O HushTelegram %1$s foi feito para o Telegram %2$s.
+HushTelegram pauses when Telegram restarts.	O HushTelegram será pausado quando o Telegram for reiniciado.
+HushTelegram turns back on when Telegram restarts.	O HushTelegram será reativado quando o Telegram for reiniciado.
+It's made for Telegram %1$s.	Feito para o Telegram %1$s.
+None of Telegram's web addresses are selected for this app, so their links open elsewhere. Tap to select them in Android's settings.	Nenhum endereço web do Telegram está selecionado para este app, então os links deles abrem em outro lugar. Toque para selecioná-los nas configurações do Android.
+Only some of Telegram's web addresses are selected for this app, and links to the rest open elsewhere. Tap to select them in Android's settings.	Só alguns endereços web do Telegram estão selecionados para este app, e os links para os outros abrem em outro lugar. Toque para selecioná-los nas configurações do Android.
+Saved. Restart Telegram to apply this change.	Salvo. Reinicie o Telegram para aplicar esta alteração.
+Ads in channels and search	Anúncios em canais e na busca
+Ads in channels	Anúncios em canais
+Ads in search	Anúncios na busca
+%1$s, and more	%1$s, e mais
+Stop usage reports	Parar os relatórios de uso
+# context: Immutable hook coverage shown when a patch has missing targets.
+channel ads	anúncios em canais
+video ads	anúncios em vídeos
+search ads	anúncios na busca
+channel read metrics	métricas de leitura de canais
+This patched app doesn't change %1$s.	Este app modificado não altera %1$s.
+This patched app changes %1$s but not %2$s.	Este app modificado altera %1$s, mas não %2$s.
+Telegram crashed or froze within a minute of starting three times in a row, so HushTelegram paused itself.	O Telegram fechou com erro ou travou no primeiro minuto após iniciar, três vezes seguidas, então o HushTelegram foi pausado automaticamente.
+Telegram's web addresses are selected for this app in Android's settings, so their links open here.	Os endereços web do Telegram estão selecionados para este app nas configurações do Android, então os links deles abrem aqui.
+Usage reports and call diagnostics	Relatórios de uso e diagnósticos de chamadas
+Usage reports	Relatórios de uso
+Call diagnostics	Diagnósticos de chamadas
+Try again, or go back to Telegram.	Tente novamente ou volte para o Telegram.
+Turn off Telegram's update checks	Desativar as verificações de atualização do Telegram
+Your choices are saved. Tap Resume, then restart Telegram.	Suas escolhas estão salvas. Toque em Retomar e depois reinicie o Telegram.
+Telegram stops offering updates from telegram.org. Those can't install over this patched build, so patch each new version in Morphe Manager instead.	O Telegram deixa de oferecer atualizações do telegram.org. Elas não podem ser instaladas sobre este build corrigido, então aplique o patch de cada nova versão pelo Morphe Manager.
+No HushTelegram release is out yet.	Ainda não há nenhuma versão do HushTelegram.
+Hide recommendations	Ocultar recomendações
+Hides suggested similar channels and bots, including ones already saved, and stops asking Telegram for new ones.	Oculta canais e bots semelhantes sugeridos, inclusive os já salvos, e deixa de pedir novas sugestões ao Telegram.
+similar channels and bots	canais e bots semelhantes
+cached recommendations	recomendações armazenadas
+Stop call diagnostics	Interromper diagnósticos de chamadas
+Stops your phone from automatically sending call problem reports and log files when Telegram's server asks for them.	Impede que seu celular envie automaticamente relatórios de problemas de chamada e arquivos de registro quando o servidor do Telegram os pede.
+call debug reports	relatórios de depuração de chamadas
+call log file uploads	envios de arquivos de registro de chamadas
+call log reports	relatórios de registro de chamadas
+Hide Premium, gifts and Stars	Ocultar Premium, presentes e Stars
+Removes Premium, Stars, My Grams, Wallet, Business and Send a Gift from Settings, Wallet and Send Gram from the chat, profile and link menus, Gifts tabs on profiles, the Gift button in channels, and Premium stickers, their effects and Premium emoji packs if you don't have Premium.	Remove Premium, Stars, My Grams, Carteira, Business e Enviar presente das configurações, Carteira e Enviar Gram dos menus de conversas, perfis e links, as abas de presentes nos perfis, o botão de presente nos canais e os stickers Premium com seus efeitos e os pacotes de emojis Premium se você não tem Premium.
+Settings sales rows	Ofertas nas Configurações
+profile Gifts tabs	abas de presentes dos perfis
+channel Gift button	botão de presente dos canais
+attach menu Wallet button	botão Carteira do menu de anexos
+chat list menu Wallet item	item Carteira do menu da lista de conversas
+profile menu Send Gram item	item Enviar Gram do menu do perfil
+TON link Send Gram item	item Enviar Gram dos links TON
+Gram transfer Send Gram item	item Enviar Gram das transferências de Gram
+Premium stickers in the keyboard and packs	stickers Premium do teclado e dos pacotes
+Premium sticker effects	efeitos dos stickers Premium
+Premium emoji packs in the emoji keyboard	pacotes de emojis Premium do teclado de emojis
+Hide promotional banners	Ocultar banners promocionais
+Hides the Premium, birthday and low Stars balance banners above your chat list. Account security notices and other suggestions still show.	Oculta os banners de Premium, aniversário e saldo baixo de Stars acima da sua lista de conversas. Avisos de segurança da conta e outras sugestões continuam aparecendo.
+promotional suggestions	sugestões promocionais
+birthday gift banner	banner de presentes de aniversário
+Hide sponsored proxy channel	Ocultar canal patrocinado do proxy
+Hides the sponsored channel a proxy adds to your chat list and folders. Your proxy settings aren't touched.	Oculta o canal patrocinado que um proxy adiciona à sua lista de conversas e às suas pastas. Suas configurações de proxy não são alteradas.
+cached proxy channel	canal do proxy armazenado
+cached proxy folder entries	entradas do proxy armazenadas nas pastas
+Open links externally	Abrir links externamente
+Opens normal web links in your browser. Telegram links, sign-in and payment pages keep working the way they did.	Abre links normais da web no seu navegador. Links do Telegram, login e páginas de pagamento continuam funcionando como antes.
+Remove link tracking tags	Remover etiquetas de rastreamento de links
+Removes tracking tags like utm_source, gclid and fbclid from links you open or share. A link with any other tag is left unchanged.	Remove etiquetas de rastreamento como utm_source, gclid e fbclid dos links que você abre ou compartilha. Um link com qualquer outra etiqueta fica sem alteração.
+external browser routing	abertura em navegador externo
+opened link tracking	rastreamento de links abertos
+shared link tracking	rastreamento de links compartilhados
+Stops usage reports to Telegram, like how long you read each channel post and what you tap on Premium screens. Messages and calls work as before.	Interrompe os relatórios de uso enviados ao Telegram, como quanto tempo você lê cada publicação de canal e o que você toca nas telas do Premium. Mensagens e chamadas funcionam como antes.
+Firebase crash and session reports stop too, from the next time Telegram starts.	Os relatórios de falhas e de sessão do Firebase também param, a partir da próxima vez que o Telegram abrir.
+Premium promo views	visualizações de promoções do Premium
+Premium promo taps	toques em promoções do Premium
+Premium promo accepts	aceitações de promoções do Premium
+Premium promo failures	falhas de promoções do Premium
+dual camera reports	relatórios de câmera dupla
+Firebase crash reports	relatórios de falhas do Firebase
+Firebase session reports	relatórios de sessão do Firebase
+Accounts	Contas
+Every switch here applies to all the accounts in this Telegram app, not only the one you have open.	Cada opção aqui vale para todas as contas deste app do Telegram, não só para a que está aberta.
+No previews before sending	Sem prévias antes de enviar
+Telegram doesn't look up link previews for messages you haven't sent yet, including shares, polls, story links and bots. Sent messages still get one.	O Telegram não busca prévias de links para mensagens que você ainda não enviou, incluindo compartilhamentos, enquetes, links de stories e bots. Mensagens enviadas continuam recebendo uma.
+Draft link previews	Prévias de links em rascunhos
+chat drafts	rascunhos de chat
+share sheet comments	comentários ao compartilhar
+poll links	links de enquetes
+story links	links de Stories
+bot shares	mensagens compartilhadas por bots
+Camera only on tap	Câmera só ao tocar
+Opening the attachment gallery doesn't start the camera or ask for camera access. Tap the camera tile to start it.	Abrir a galeria de anexos não liga a câmera nem pede acesso a ela. Toque no bloco da câmera para ligá-la.
+Gallery camera	Câmera da galeria
+No swipe actions on chats	Sem ações ao deslizar chats
+Swiping a chat in your list no longer archives, mutes, pins, deletes or marks it read. Press and hold still offers every action.	Deslizar uma conversa da sua lista não a arquiva, silencia, fixa, apaga nem marca como lida. Pressionar e segurar continua oferecendo todas as ações.
+Hide popular apps	Ocultar apps populares
+Hides the Popular apps list on the Apps tab of search, and doesn't ask Telegram for it. Apps you've opened and other results stay.	Oculta a lista de apps populares na aba Apps da busca e não a pede ao Telegram. Os apps que você abriu e os outros resultados continuam.
+Hide contacts on Telegram	Ocultar contatos no Telegram
+When your chat list is short, Telegram lists your contacts below it. This hides that list and its heading. Chats, folders and search stay.	Quando sua lista de conversas é curta, o Telegram mostra seus contatos abaixo dela. Isso oculta essa lista e o título dela. Conversas, pastas e busca continuam.
+Hide greeting stickers	Ocultar figurinhas de saudação
+Empty private chats stop suggesting a sticker to say hello. Their other text and notices, and the sticker picker, stay.	Conversas privadas vazias deixam de sugerir uma figurinha para dar oi. O restante do texto, os avisos e o seletor de figurinhas continuam.
+Quiet contacts prompts	Silenciar pedidos de contatos
+After you say no to contacts access, the Contacts tab stops asking again and its warning badge goes away.	Depois que você nega o acesso aos contatos, a aba Contatos deixa de pedir de novo e o aviso dela some.
+
+New Year look all year	Visual de Ano Novo o ano todo
+Shows Telegram's Santa hat and New Year snow all year, not only around New Year. Snow also falls on chat backgrounds if animated backgrounds are on.	Mostra o gorro de Papai Noel do Telegram e a neve de Ano Novo o ano todo, não só na virada. A neve também cai nos fundos das conversas se os fundos animados estiverem ligados.
+Use system font	Usar fonte do sistema
+Bold, italic and code text use your phone's font instead of Telegram's built-in one. Restart Telegram to see the change.	Texto em negrito, itálico e de código usa a fonte do seu celular em vez da que vem no Telegram. Reinicie o Telegram para ver a mudança.
+AMOLED black	Preto AMOLED
+Night and Dark themes use pure black screens. Message bubbles and menus keep their colors. Restart Telegram to see the change.	Os temas Noite e Escuro usam telas em preto puro. Os balões de mensagem e os menus mantêm suas cores. Reinicie o Telegram para ver a mudança.
+Hide translate bar	Ocultar barra de tradução
+Chats in another language stop showing the translate bar at the top. Translate moves to the chat's menu, and a chat you're translating keeps its bar.	Conversas em outro idioma deixam de mostrar a barra de tradução no topo. Traduzir vai para o menu da conversa, e uma conversa que você está traduzindo mantém a barra.
+Exact numbers	Números exatos
+Member, subscriber, view, reply and reaction counts show in full, like 12,345 instead of 12.3K.	As contagens de membros, inscritos, visualizações, respostas e reações aparecem completas, como 12.345 em vez de 12,3 mil.
+Reveal spoilers	Revelar spoilers
+Spoiler text, photos and videos show right away without a tap. View-once media, sensitive content and login codes stay covered.	Texto, fotos e vídeos com spoiler aparecem na hora, sem precisar tocar. Mídias de visualização única, conteúdo sensível e códigos de login continuam cobertos.
+Hide keyboard on scroll	Ocultar teclado ao rolar
+The keyboard closes when you start scrolling a chat. The emoji and sticker panel stays open.	O teclado fecha quando você começa a rolar uma conversa. O painel de emojis e figurinhas continua aberto.
+Keep videos muted on volume keys	Manter vídeos mudos nas teclas de volume
+Volume keys only change the volume. They no longer start the video or round video on screen with sound. Tap a video to hear it.	As teclas de volume só mudam o volume. Elas não iniciam mais com som o vídeo ou vídeo redondo que está na tela. Toque em um vídeo para ouvi-lo.
+Swipe back on profiles	Deslizar para voltar em perfis
+Swiping right on a profile's photos or media tabs goes back, like the rest of the profile, instead of showing the previous photo or tab.	Deslizar para a direita nas fotos ou nas abas de mídia de um perfil volta, como no resto do perfil, em vez de mostrar a foto ou aba anterior.
+Hide phone number	Ocultar número de telefone
+Your own phone number shows as dots in the side menu, Settings and your profile, which helps with screenshots. Others' numbers stay visible.	Seu próprio número de telefone aparece como pontos no menu lateral, nas configurações e no seu perfil, o que ajuda com capturas de tela. Os números de outras pessoas continuam visíveis.
+Message times with seconds	Horário das mensagens com segundos
+Each message's time includes seconds, like 9:41:27 PM, so messages sent close together are easy to tell apart.	O horário de cada mensagem inclui segundos, como 21:41:27, para facilitar a distinção entre mensagens enviadas quase juntas.
+Allow chat blur on slower phones	Permitir desfoque do chat em celulares mais lentos
+Telegram only blurs chat headers and panels on fast phones. This lets any phone do it, once Blur in chat is on under Power saving.	O Telegram só desfoca o cabeçalho e os painéis da conversa em celulares rápidos. Isso permite que qualquer celular faça isso, quando Desfoque no chat estiver ligado em Economia de energia.
+Play voice messages one at a time	Tocar mensagens de voz uma de cada vez
+When a voice or video message ends, the next one doesn't start by itself.	Quando uma mensagem de voz ou de vídeo termina, a próxima não começa sozinha.
+Stop vibrations on taps	Parar as vibrações ao tocar
+Taps, long presses, swipes and wrong entries no longer vibrate the phone. Incoming calls still vibrate, and notifications follow your own settings.	Toques, pressões longas, deslizes e entradas erradas não fazem mais o celular vibrar. Chamadas recebidas continuam vibrando e as notificações seguem as suas configurações.
+Turn off reaction effects	Desativar os efeitos das reações
+When someone reacts to a message, the emoji doesn't fly across the screen and burst. The reaction still shows on the message.	Quando alguém reage a uma mensagem, o emoji não voa pela tela nem explode. A reação continua aparecendo na mensagem.
+Hide folder tab counters	Ocultar os contadores das abas de pastas
+Folder tabs above the chat list show just their names, without unread counts. Chats stay unread and the app icon badge doesn't change.	As abas de pastas acima da lista de conversas mostram só o nome, sem a contagem de não lidas. As conversas continuam não lidas e o selo do ícone do app não muda.
+Hide sender names when forwarding	Ocultar remetentes ao encaminhar
+Each new forward starts with Hide sender's name turned on, so copies arrive without the original author. You can still turn it off before sending.	Cada novo encaminhamento começa com Ocultar nome do remetente ligado, então as cópias chegam sem o autor original. Você ainda pode desligar antes de enviar.
+Voice messages in the music player	Mensagens de voz no player de música
+While a voice message plays, tapping the bar above the chat opens the full music player, where you can drag to skip around, instead of jumping to the message.	Enquanto uma mensagem de voz toca, tocar na barra acima da conversa abre o player de música completo, onde você pode arrastar para avançar ou voltar, em vez de ir até a mensagem.
+Silence people outside your contacts	Silenciar quem não está nos seus contatos
+Private messages from people not in your contacts still show a notification, but without sound or vibration. Bots, reminders and login codes keep their sound.	Mensagens privadas de pessoas que não estão nos seus contatos ainda mostram uma notificação, mas sem som nem vibração. Bots, lembretes e códigos de login mantêm o som.
+Disable pull to archive	Desativar puxar para o arquivo
+Pulling down the chat list no longer opens the archive. Use Archived chats in the list's menu instead. Restart Telegram to see the change.	Puxar a lista de conversas para baixo não abre mais o arquivo. Use Conversas arquivadas no menu da lista. Reinicie o Telegram para ver a mudança.
+Start the camera on the rear lens	Abrir a câmera na lente traseira
+The camera in the attachment menu always opens on the rear lens, not the lens you used last. You can still flip it.	A câmera do menu de anexos sempre abre na lente traseira, e não na que você usou por último. Você ainda pode alternar.
+Hide gallery camera tile	Ocultar o bloco da câmera na galeria
+The attachment menu's photo grid starts with your photos instead of a live camera tile. A chat picks this up the next time you open it.	A grade de fotos do menu de anexos começa com suas fotos em vez de um bloco de câmera ao vivo. Uma conversa aplica isso na próxima vez que você abri-la.
+Hide time on stickers	Ocultar a hora nas figurinhas
+Stickers and big animated emoji no longer show the time and read checks in their corner. Other messages keep their time.	Figurinhas e emojis animados grandes não mostram mais a hora e as marcas de leitura no canto. As outras mensagens mantêm a hora.
+Ignore mentions in muted chats	Ignorar menções em chats silenciados
+Mentions and replies in groups or channels you've muted no longer notify you. Chats you haven't muted notify as before.	Menções e respostas em grupos ou canais que você silenciou não notificam mais. As conversas que você não silenciou notificam como antes.
+Hide blocked users in groups	Ocultar usuários bloqueados em grupos
+Messages from people you've blocked are left out of groups and supergroups you open, and don't notify you. Nothing is deleted. Private chats and channel posts stay as they are.	Mensagens de pessoas que você bloqueou ficam de fora dos grupos e supergrupos que você abre e não geram notificações. Nada é apagado. Conversas privadas e publicações de canais continuam como estão.
+Hide Telegram Features and Invite Friends	Ocultar Recursos do Telegram e Convidar amigos
+Removes the Telegram Features row from Settings and Invite Friends from Contacts. With no contacts yet, the invite list goes too.	Remove a linha Recursos do Telegram das configurações e Convidar amigos dos contatos. Se você ainda não tem contatos, a lista de convites também some.
+Add Repeat to the message menu	Adicionar Repetir ao menu de mensagens
+Adds Repeat under Forward in a message's press-and-hold menu. It sends the same message again to the chat. Not shown in protected or secret chats.	Adiciona Repetir abaixo de Encaminhar no menu de uma mensagem, que abre ao pressionar e segurar. Envia a mesma mensagem de novo para a conversa. Não aparece em conversas protegidas nem secretas.
+Keep deleted messages	Manter mensagens apagadas
+Messages others delete stay in your chat on this phone, marked deleted next to the time. Your own deletes and disappearing messages work as usual.	Mensagens que outras pessoas apagam ficam na sua conversa neste celular, marcadas como apagadas ao lado da hora. Suas próprias exclusões e as mensagens temporárias funcionam como sempre.
+# context: an action row under Keep deleted messages; a tap deletes every message that switch kept
+Clear kept messages	Limpar mensagens mantidas
+Deletes the messages this phone kept after others deleted them, in every account, the way Telegram would have.	Apaga as mensagens que este celular manteve depois que outras pessoas as apagaram, em todas as contas, como o Telegram teria feito.
+# context: the notice after that tap when nothing was kept
+There are no kept messages to clear.	Não há mensagens mantidas para limpar.
+# context: the notice after that tap, with how many kept messages went
+Removed %1$d kept message.	%1$d mensagem mantida removida.
+Removed %1$d kept messages.	%1$d mensagens mantidas removidas.
+Ask before sending a sticker	Perguntar antes de enviar um sticker
+Asks Send or Cancel before a sticker you tap goes into a chat. Cancel drops it. Scheduled stickers go out without asking.	Pergunta Enviar ou Cancelar antes de uma figurinha em que você tocou entrar na conversa. Cancelar a descarta. Figurinhas agendadas saem sem perguntar.
+Turn off beta debug logs	Desligar os registros de depuração da beta
+Telegram Beta keeps debug logs on your phone all the time, its connection log included, and its own debug menu can't stop that. This stops them. Logs already saved stay until you clear them, and the regular build doesn't keep them, so nothing changes there. Restart Telegram to see the change.	O Telegram Beta grava registros de depuração no seu celular o tempo todo, incluindo o registro de conexão, e o próprio menu de depuração dele não consegue impedir isso. Isto os desliga. Os registros já salvos ficam até você apagá-los, e a versão normal não os grava, então nada muda nela. Reinicie o Telegram para ver a mudança.
+Translate with an outside service	Traduzir com um serviço externo
+Adds Translate here to a message's menu and Translate this chat to a chat's menu, using Google's web translate in place of Telegram's Premium translation. The text you ask to translate is sent to Google, one message at a time, and nothing leaves your phone until you turn a chat or message on.	Adiciona Traduzir aqui ao menu de uma mensagem e Traduzir esta conversa ao menu de uma conversa, usando o tradutor web do Google no lugar da tradução Premium do Telegram. O texto que você pedir para traduzir é enviado ao Google, uma mensagem por vez, e nada sai do seu celular até você ativar uma conversa ou mensagem.
+Translate here	Traduzir aqui
+Show original	Mostrar original
+Translate this chat	Traduzir esta conversa
+This chat will be translated	Esta conversa será traduzida
+This chat shows the original messages	Esta conversa mostra as mensagens originais
+(Translated. Long-press for the original.)	(Traduzido. Pressione e segure para ver o original.)
+Translation isn't available right now	A tradução não está disponível agora
+Ask before sending a GIF	Perguntar antes de enviar um GIF
+Asks Send or Cancel before a GIF you tap goes into a chat. Cancel drops it. Scheduled GIFs go out without asking.	Pergunta Enviar ou Cancelar antes de um GIF em que você tocou entrar na conversa. Cancelar o descarta. GIFs agendados saem sem perguntar.
+Ask before sending a voice or video message	Perguntar antes de enviar uma mensagem de voz ou de vídeo
+Asks Send or Cancel before a voice or video message you recorded goes out. Cancel throws the recording away.	Pergunta Enviar ou Cancelar antes de uma mensagem de voz ou de vídeo que você gravou sair. Cancelar descarta a gravação.
+Ask before starting a call	Perguntar antes de iniciar uma chamada
+Asks Call or Cancel before the call button in a chat or on a profile starts a call.	Pergunta Ligar ou Cancelar antes de o botão de chamada em uma conversa ou perfil iniciar uma chamada.
+Send sticker	Enviar sticker
+Send this sticker to this chat?	Enviar este sticker para este chat?
+Send GIF	Enviar GIF
+Send this GIF to this chat?	Enviar este GIF para este chat?
+Send voice message	Enviar mensagem de voz
+Send this voice message to this chat?	Enviar esta mensagem de voz para este chat?
+Send video message	Enviar mensagem de vídeo
+Send this video message to this chat?	Enviar esta mensagem de vídeo para este chat?
+Send	Enviar
+Start a call	Iniciar uma chamada
+Start a voice call?	Iniciar uma chamada de voz?
+Start a video call?	Iniciar uma chamada de vídeo?
+Call	Ligar
+# context: the label before the time of a message someone else deleted that this phone kept
+deleted	apagada
+Add Copy photo to the message menu	Adicionar Copiar foto ao menu de mensagens
+Adds Copy photo to a downloaded photo's press-and-hold menu, so you can paste the picture into another app. Not shown in protected or secret chats.	Adiciona Copiar foto ao menu de uma foto baixada, que abre ao pressionar e segurar, para você colar a imagem em outro app. Não aparece em conversas protegidas nem secretas.
+Add Message details to the message menu	Adicionar Detalhes da mensagem ao menu de mensagens
+Adds Message details to a message's press-and-hold menu. It shows IDs, send and edit times, where it was forwarded from, and file info.	Adiciona Detalhes da mensagem ao menu de uma mensagem, que abre ao pressionar e segurar. Mostra os IDs, os horários de envio e edição, de onde foi encaminhada e informações do arquivo.
+Repeat	Repetir
+Copy photo	Copiar foto
+Photo copied	Foto copiada
+Message details	Detalhes da mensagem
+Message ID: %1$s	ID da mensagem: %1$s
+Chat ID: %1$s	ID do chat: %1$s
+Sender ID: %1$s	ID do remetente: %1$s
+Sent: %1$s	Enviada: %1$s
+Edited: %1$s	Editada: %1$s
+Forwarded from: %1$s	Encaminhada de: %1$s
+Original sender ID: %1$s	ID do remetente original: %1$s
+Originally sent: %1$s	Enviada originalmente: %1$s
+File data center: %1$s	Data center do arquivo: %1$s
+File size: %1$s	Tamanho do arquivo: %1$s
+Copy	Copiar
+Message details copied	Detalhes da mensagem copiados
+Add Quick forward to the message menu	Adicionar Encaminhar rápido ao menu de mensagens
+Adds Quick forward to a message's press-and-hold menu. One tap sends it to Saved Messages or a recent chat. Not in protected or secret chats.	Adiciona Encaminhar rápido ao menu de uma mensagem, que abre ao pressionar e segurar. Um toque a envia para Mensagens salvas ou para uma conversa recente. Não existe em conversas protegidas nem secretas.
+Quick forward	Encaminhar rápido
+Forward to	Encaminhar para
+Forwarding to %1$s	Encaminhando para %1$s
+Can't forward there	Não dá para encaminhar para lá
+No chat to forward to	Nenhum chat para encaminhar
+
+# context: Notifications repair and bottom-pull controls.
+Notifications	Notificações
+Repair Firebase push registration	Corrigir o registro de notificações do Firebase
+Tries to help this patched Telegram sign up for push notifications with Firebase, Google's notification service, using Telegram's original certificate. Notification permission and battery settings still apply.	Tenta ajudar este Telegram modificado a se registrar para notificações push no Firebase, o serviço de notificações do Google, usando o certificado original do Telegram. A permissão de notificações e as configurações de bateria continuam valendo.
+Firebase certificate header	Cabeçalho do certificado do Firebase
+Stop pull to next channel	Impedir o salto para o próximo canal ao deslizar
+Pulling up at the bottom of a channel only scrolls. Open the next channel from your chat list.	Deslizar para cima no fim de um canal apenas rola o conteúdo. Abra o próximo canal pela sua lista de conversas.
+Stop pull to next topic	Impedir o salto para o próximo tópico ao deslizar
+Pulling up at the bottom of a forum topic only scrolls. Open the next topic from the topic list.	Deslizar para cima no fim de um tópico do fórum apenas rola o conteúdo. Abra o próximo tópico pela lista de tópicos.
+# context: Read-only local notification facts, independent of repair and Pause.
+Notification status on this phone	Status das notificações neste celular
+local notification status	estado local das notificações
+Notification permission: %1$s	Permissão de notificações: %1$s
+Notification ID saved on this phone: %1$s	ID de notificação salvo neste celular: %1$s
+Signed-in accounts: %1$s	Contas conectadas: %1$s
+Accounts Telegram confirmed for notifications: %1$s	Contas que o Telegram confirmou para notificações: %1$s
+Telegram's reply to notification sign-up: %1$s	Resposta do Telegram ao cadastro de notificações: %1$s
+No reply since Telegram started	Sem resposta desde que o Telegram abriu
+Accepted	Aceito
+Refused	Recusado
+Refused (%1$s)	Recusado (%1$s)
+This only shows what's saved on this phone. It doesn't prove notifications will arrive.	Isto só mostra o que está salvo neste celular. Não prova que as notificações vão chegar.
+Unknown	Desconhecido
+Allowed	Permitido
+Blocked	Bloqueado
+Yes	Sim
+No	Não
+Use normal paste	Usar colagem normal
+Show user and chat IDs	Mostrar IDs de usuário e chat
+Disable double-tap reactions	Desativar reações por toque duplo
+Pastes text exactly as you copied it, without Telegram adding formatting, tables or code styling. Spaces and links stay as they were.	Cola o texto exatamente como você copiou, sem o Telegram adicionar formatação, tabelas ou estilo de código. Espaços e links ficam como estavam.
+Adds a copyable ID number for a user or chat to the profile's menu. Telegram isn't asked for anything extra.	Adiciona ao menu do perfil um número de ID copiável do usuário ou da conversa. Nada extra é pedido ao Telegram.
+Show where a profile photo is stored	Mostrar onde uma foto de perfil está guardada
+A profile's menu also shows which of Telegram's five data centers (its server locations) stores the profile photo. No photo, no number.	O menu do perfil também mostra em qual dos cinco data centers do Telegram (os locais dos servidores) a foto de perfil está guardada. Sem foto, sem número.
+Double-tapping a message no longer adds a reaction. Scrolling, normal taps, selecting and the reaction menu work as before.	Tocar duas vezes em uma mensagem não adiciona mais uma reação. Rolar, toques normais, selecionar e o menu de reações funcionam como antes.
+compose text paste	colagem de texto ao escrever
+caption text paste	colagem de texto em legendas
+profile local IDs	IDs locais do perfil
+chat double-tap reactions	reações por toque duplo nos chats
+preview double-tap reactions	reações por toque duplo na prévia
+User ID %1$s	ID de usuário %1$s
+Chat ID %1$s	ID de chat %1$s
+Copy user ID %1$s	Copiar ID de usuário %1$s
+Copy chat ID %1$s	Copiar ID de chat %1$s
+ID	ID
+ID copied	ID copiado
+Data center %1$s	Data center %1$s
+Copy data center %1$s	Copiar data center %1$s
+Data center copied	Data center copiado
+# context: titles of the settings pages that replaced the Chats page, after Morphe Manager's categories.
+Ads	Anúncios
+Chat list	Lista de conversas
+Conversations	Mensagens
+Playback	Reprodução
+Look and feel	Aparência e uso
+# context: Hide channel bar buttons and Hide Send as button. Search, Direct messages, Info, Mute and Join are Telegram's own button names in a channel; Send as is Telegram's name for the picture that picks who you post as.
+Hide channel bar buttons	Ocultar botões da barra do canal
+Search, Direct messages and Info leave the bar at the bottom of a channel. Mute and Join stay, and tapping the channel's name at the top still opens its info. A channel picks this up the next time you open it.	Pesquisar, Mensagens diretas e Informações saem da barra na parte de baixo de um canal. Silenciar e Entrar continuam, e tocar no nome do canal no topo ainda abre as informações dele. Um canal aplica isso na próxima vez que você abri-lo.
+Hide Send as button	Ocultar o botão Enviar como
+Your picture next to the message box goes away in groups and channels where you could post as a channel, while you're posting as yourself. Once you pick a channel it shows again, so you can always see who you're posting as. To pick one, turn this off first. A chat picks this up the next time you open it.	Sua foto ao lado da caixa de mensagem some em grupos e canais onde você poderia publicar como um canal, enquanto você publica como você mesmo. Quando você escolhe um canal ela volta, para você sempre ver como quem está publicando. Para escolher um, desative isto antes. Uma conversa aplica isso na próxima vez que você abri-la.
+# context: Hide Contacts tab. Contacts, Calls and Settings are Telegram's own names for the tabs in the bar at the bottom of the main screen; the new message button is the round pencil button on the chat list.
+Hide Contacts tab	Ocultar a aba Contatos
+The Contacts tab leaves the bar at the bottom of the main screen, and swiping doesn't open its page either. The Calls or Settings tab stays as Telegram has it, and the chat list's new message button still opens your contacts. Restart Telegram to see the change.	A aba Contatos sai da barra na parte de baixo da tela principal, e deslizar também não abre a página dela. A aba Chamadas ou Configurações fica como o Telegram a deixa, e o botão de nova mensagem da lista de conversas continua abrindo seus contatos. Reinicie o Telegram para ver a mudança.
+# context: Hide messages by keyword. A filter is one line of text the person writes; a line in slashes is a regular expression. The settings page has one list for groups and one for channels, each edited in a dialog with Save and Cancel. Keep /crypto|airdrop/ exactly as written.
+Hide messages by keyword	Ocultar mensagens por palavra-chave
+Messages in groups and channels that match one of your filters are left out when you open the chat. Private chats and your own messages stay as they are. Nothing is deleted, and your filters stay on this phone.	Mensagens em grupos e canais que correspondem a um dos seus filtros ficam de fora quando você abre a conversa. Conversas privadas e as suas próprias mensagens continuam como estão. Nada é apagado, e seus filtros ficam neste telefone.
+Filters for groups	Filtros para grupos
+Filters for channels	Filtros para canais
+No filters yet.	Nenhum filtro ainda.
+%1$d filter.	%1$d filtro.
+%1$d filters.	%1$d filtros.
+A list holds up to %1$d filters.	Uma lista comporta até %1$d filtros.
+Line %1$d is longer than %2$d characters.	A linha %1$d tem mais de %2$d caracteres.
+Line %1$d isn't a valid regex. Fix it or take off the slashes.	A linha %1$d não é uma regex válida. Corrija ou tire as barras.
+Line %1$d may be slow on long messages. Try a simpler pattern.	A linha %1$d pode ser lenta em mensagens longas. Tente um padrão mais simples.
+This list is too long for a settings file. Remove a few lines.	Lista longa demais para um arquivo de configurações. Remova algumas linhas.
+One filter a line	Um filtro por linha
+Text on a line matches wherever it appears in a message. A line in slashes, like /crypto|airdrop/, is a regular expression. Case doesn't matter.	O texto de uma linha corresponde onde quer que apareça em uma mensagem. Uma linha entre barras, como /crypto|airdrop/, é uma expressão regular. Maiúsculas e minúsculas não importam.
+Save	Salvar
+Couldn't save the filters. Try again in a moment.	Não foi possível salvar os filtros. Tente de novo em instantes.
+Filters saved.	Filtros salvos.
+%1$d list of message filters will change.	%1$d lista de filtros de mensagens será alterada.
+%1$d lists of message filters will change.	%1$d listas de filtros de mensagens serão alteradas.
+# context: Change sticker size. The person picks a size for stickers in chats as a percent of Telegram's own size (50%, 75%, 125% or 150%), from a list that opens when they tap the Sticker size row. %1$s is that percent, already written the way the language writes one, for example 75%.
+Change sticker size	Mudar o tamanho das figurinhas
+Stickers in chats show at the size you pick below. Animated emoji and dice keep Telegram's size. A chat picks this up the next time you open it.	As figurinhas nas conversas aparecem no tamanho que você escolher abaixo. Emojis animados e dados mantêm o tamanho do Telegram. Uma conversa aplica isso na próxima vez que você abrir.
+Sticker size	Tamanho das figurinhas
+%1$s of Telegram's size	%1$s do tamanho do Telegram
+Couldn't save the size. Try again in a moment.	Não foi possível salvar o tamanho. Tente de novo em instantes.
+The sticker size will change.	O tamanho das figurinhas será alterado.
+# context: short headings that split the Conversations and Look and feel settings pages into groups of switches. Each names what the switches under it change: things inside an open chat, the menu a message opens on a long press, sending, the attachment menu's camera and gallery, translation, messages hidden from a chat, messages others deleted, the theme, how messages and stickers look, profiles, touch feedback and the keyboard, and rows or buttons hidden to reduce clutter.
+In a chat	Na conversa
+Message menu	Menu de mensagens
+Sending	Envio
+Attachment menu	Menu de anexos
+Translation	Tradução
+Hidden messages	Mensagens ocultas
+Deleted messages	Mensagens apagadas
+Theme	Tema
+Messages and stickers	Mensagens e figurinhas
+Profiles	Perfis
+Touch and keyboard	Toque e teclado
+Less clutter	Menos distrações
+# context: title of the last row on the settings home page; a tap opens the maintainer's Ko-fi page in a browser
+Support HushTelegram	Apoie o HushTelegram
+# context: that row's summary; Ko-fi is a tipping site's name and stays as it is
+Buy me a coffee on Ko-fi	Me pague um café no Ko-fi
+# context: Faster downloads, a switch on the Playback page. Telegram downloads a file in pieces; this makes them bigger and asks for more at once.
+Faster downloads	Downloads mais rápidos
+# context: that switch's summary. KB is kilobytes. "Goes back to small ones" means Telegram drops to the small pieces on its own if a big one fails.
+Files download in 512 KB pieces, 8 at a time, instead of 128 KB pieces 4 at a time. If a big piece fails, Telegram goes back to small ones. The next download picks this up.	Os arquivos são baixados em partes de 512 KB, 8 de cada vez, em vez de partes de 128 KB, 4 de cada vez. Se uma parte grande falhar, o Telegram volta para as pequenas. O próximo download já usa isso.
+# context: Translate with an outside service, on the Conversations page. A row under that switch, and the title of the dialog it opens: where the text to translate is sent.
+Translation service	Serviço de tradução
+Google's web translate. Tap to use an AI service with your own key.	O tradutor web do Google. Toque para usar um serviço de IA com a sua própria chave.
+# context: that row's summary once an AI service is set. %1$s is the service's host name, like api.openai.com, and %2$s its model name, like gpt-4o-mini.
+Your AI service at %1$s, model %2$s.	Seu serviço de IA em %1$s, modelo %2$s.
+# context: hints in the three fields of that dialog: the web address of the AI service, the model to ask, and the secret key the service gave the person.
+Service address	Endereço do serviço
+Model	Modelo
+API key	Chave de API
+# context: the dialog's explanation. OpenAI, OpenRouter, DeepSeek and Groq are company names and stay as they are.
+With a key, the text you translate goes to this AI service instead of Google. Any service that takes OpenAI's chat format works, like OpenAI, OpenRouter, DeepSeek or Groq. The key stays on this phone and never goes in a settings file.	Com uma chave, o texto que você traduz vai para este serviço de IA em vez do Google. Qualquer serviço que aceite o formato de chat da OpenAI funciona, como OpenAI, OpenRouter, DeepSeek ou Groq. A chave fica neste celular e nunca vai para um arquivo de configurações.
+# context: a dialog button that goes back to Google's free web translate and forgets the key. "Use Google" is also quoted in a message below.
+Use Google	Usar o Google
+Couldn't save the translation service. Try again in a moment.	Não foi possível salvar o serviço de tradução. Tente de novo em instantes.
+Translation service saved.	Serviço de tradução salvo.
+Back to Google's web translate.	De volta ao tradutor web do Google.
+# context: why the dialog can't save yet. https:// stays as it is.
+Type your API key, or tap Use Google.	Digite sua chave de API ou toque em Usar o Google.
+Type a model name.	Digite o nome de um modelo.
+Take the spaces out of the address, model and key.	Tire os espaços do endereço, do modelo e da chave.
+The address has to start with https://.	O endereço precisa começar com https://.
+# context: a short toast when the AI service turns the key down (HTTP 401 or 403).
+Your AI service didn't accept the key	Seu serviço de IA não aceitou a chave
+# context: a switch on the Notifications page. UnifiedPush is the name of an open notification standard and stays as it is.
+UnifiedPush notifications	Notificações pelo UnifiedPush
+# context: that switch's summary. Firebase is Google's notification service and ntfy is an app; both names stay as they are.
+For phones where Firebase notifications don't arrive. Telegram signs up an address from a UnifiedPush app like ntfy, and Telegram's servers call it to wake Telegram when something arrives. The messages still come from Telegram itself. Turned off, Telegram goes back to Firebase the next time it starts.	Para celulares onde as notificações do Firebase não chegam. O Telegram cadastra um endereço de um app de UnifiedPush como o ntfy, e os servidores do Telegram chamam esse endereço para acordar o Telegram quando algo chega. As mensagens continuam vindo do próprio Telegram. Desligado, o Telegram volta ao Firebase na próxima vez que abrir.
+# context: a row under that switch, and the title of the list it opens: which installed UnifiedPush app, like ntfy, delivers the notifications.
+Push app	App de push
+Install a UnifiedPush app like ntfy, then come back here.	Instale um app de UnifiedPush como o ntfy e depois volte aqui.
+# context: that row's summary. %1$s is the app's name, like ntfy. "The switch" is the UnifiedPush notifications switch above the row.
+%1$s. Turn the switch on to sign up with it.	%1$s. Ligue a chave para se cadastrar com ele.
+%1$s ended the sign-up. Turn the switch off and on to sign up again.	%1$s encerrou o cadastro. Desligue e ligue a chave para se cadastrar de novo.
+%1$s turned the sign-up down. Check that it allows UnifiedPush.	%1$s recusou o cadastro. Verifique se ele permite UnifiedPush.
+# context: the row's summary once signed up: Telegram's servers wake Telegram up through that app.
+Telegram's wake-ups come through %1$s.	O Telegram é acordado pelo %1$s.
+Signing up with %1$s…	Cadastrando no %1$s…
+# context: a toast when the row is tapped and no UnifiedPush app is installed.
+Install a UnifiedPush app like ntfy first.	Instale primeiro um app de UnifiedPush como o ntfy.
+# context: the Push app row's summary when several UnifiedPush apps are installed and none is picked yet. Tapping the row opens the list.
+Tap to pick which UnifiedPush app to use.	Toque para escolher qual app de UnifiedPush usar.
+# context: Save downloaded files, a switch on the Playback page. It copies each downloaded file or song to the phone's shared Download/Telegram folder.
+Save downloaded files	Salvar arquivos baixados
+# context: that switch's summary. "Download/Telegram" is a folder path and stays as it is. Chats that don't allow saving are ones whose owner turned on Telegram's content protection.
+Each file or song you download also goes to Download/Telegram on your phone, where file managers and other apps can open it. Files from secret chats and chats that don't allow saving stay in Telegram.	Cada arquivo ou música que você baixar também vai para Download/Telegram no seu celular, onde gerenciadores de arquivos e outros apps podem abri-lo. Arquivos de chats secretos e de chats que não permitem salvar ficam no Telegram.
+# context: Folders by chat type, a switch on the Chat list page. Turning it on makes Telegram chat folders for each kind of chat.
+Folders by chat type	Pastas por tipo de chat
+# context: that switch's summary. Private, Groups, Channels and Bots are the folder names, use the same words as their own entries.
+Turning this on makes Private, Groups, Channels and Bots folders, as tabs above the chat list and on your other devices. Turning it off removes the ones it made, unless you renamed or changed them.	Ao ativar, são criadas as pastas Privados, Grupos, Canais e Bots, como abas acima da lista de chats e nos seus outros dispositivos. Ao desativar, as que ele criou são removidas, exceto as que você renomeou ou alterou.
+# context: a chat folder name for one-to-one chats with people. Telegram allows at most 12 characters.
+Private	Privados
+# context: a chat folder name for group chats. At most 12 characters.
+Groups	Grupos
+# context: a chat folder name for channels. At most 12 characters.
+Channels	Canais
+# context: a chat folder name for chats with bots. At most 12 characters.
+Bots	Bots
+# context: a toast after flipping the Folders by chat type switch while HushTelegram is paused.
+HushTelegram is paused, so your folders stay as they are.	O HushTelegram está pausado, então suas pastas ficam como estão.
+# context: a toast when the folder switch is flipped before signing in.
+Sign in to Telegram first.	Entre no Telegram primeiro.
+# context: a toast when the folder switch is flipped before Telegram has loaded the folder list.
+Telegram is still loading your folders. Try again in a moment.	O Telegram ainda está carregando suas pastas. Tente de novo em um instante.
+# context: a toast when making or removing the folders failed.
+Couldn't change your folders. Try again in a moment.	Não foi possível alterar suas pastas. Tente de novo em um instante.
+# context: a toast when every chat type already has a folder, so none were made.
+You already have a folder for each chat type.	Você já tem uma pasta para cada tipo de chat.
+# context: a short toast (two lines at most) when Telegram's folder limit left no room, so no folders were made.
+Folder limit reached. Remove a folder and try again.	Limite de pastas atingido. Remova uma e tente de novo.
+# context: a short toast (two lines at most) when only some of the folders fit under Telegram's folder limit.
+Made some folders. The folder limit left no room for the rest.	Algumas pastas criadas. O limite não deixou espaço para o resto.
+# context: a short toast (two lines at most) after the folders were made. Private, Groups, Channels and Bots are the folder names, use the same words as their own entries.
+Made Private, Groups, Channels and Bots folders.	Pastas Privados, Grupos, Canais e Bots criadas.
+# context: a toast after turning the switch off when none of its folders were left to remove.
+There were no folders from HushTelegram to remove.	Não havia pastas do HushTelegram para remover.
+# context: a short toast (two lines at most) after the switch went off. Folders the person renamed or changed are kept.
+Removed the folders HushTelegram made. Changed ones stay.	As pastas do HushTelegram foram removidas. As alteradas ficam.
+Telegram refused this app's ID	O Telegram recusou o ID deste app
+Telegram turned down the API ID this app signs in with, so no login code was sent. Patch HushTelegram again with Use registered Telegram API credentials and your own ID from my.telegram.org/apps. The guide walks you through it.	O Telegram recusou o ID de API que este app usa para entrar, então nenhum código foi enviado. Aplique o patch no HushTelegram de novo com Use registered Telegram API credentials e seu próprio ID de my.telegram.org/apps. O guia mostra como.
+Telegram didn't accept the API ID and hash this app was patched with, so no login code was sent. Copy both again from my.telegram.org/apps and patch once more.	O Telegram não aceitou o ID de API e o hash usados no patch deste app, então nenhum código foi enviado. Copie os dois de novo em my.telegram.org/apps e aplique o patch outra vez.
+Open the guide	Abrir o guia
+%1$s turns on	%1$s será ativado
+%1$s turns off	%1$s será desativado
+Preparing the diagnostic report	Preparando o relatório de diagnóstico
