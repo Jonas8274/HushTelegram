@@ -1,0 +1,1308 @@
+/*
+ * Forked from https://github.com/SysAdminDoc/HushThreads at b141524 (GPL-3.0),
+ * modified for HushTelegram (Telegram), 2026.
+ *
+ * Forked from https://github.com/SysAdminDoc/Hushfacebook at c15d4f79 (GPL-3.0),
+ * modified for HushThreads (Threads), 2026.
+ *
+ * Copyright 2026 Hushfacebook contributors
+ * https://github.com/SysAdminDoc/Hushfacebook
+ */
+package app.hushtelegram.extension.telegram.settings;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.res.ColorStateList;
+import android.content.res.TypedArray;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.preference.Preference;
+import android.preference.PreferenceCategory;
+import android.preference.PreferenceGroup;
+import android.preference.SwitchPreference;
+import android.text.Spanned;
+import android.text.style.StyleSpan;
+import android.widget.EditText;
+import android.widget.ListView;
+
+import app.hushtelegram.extension.shared.L10n;
+import app.hushtelegram.extension.shared.SettingsContextRule;
+import app.hushtelegram.extension.shared.diagnostics.HookStatus;
+import app.hushtelegram.extension.shared.settings.BaseSettings;
+import app.hushtelegram.extension.shared.settings.BooleanSetting;
+import app.hushtelegram.extension.shared.settings.FailingStore;
+import app.hushtelegram.extension.shared.settings.HushTelegramPause;
+import app.hushtelegram.extension.shared.settings.PauseForTests;
+import app.hushtelegram.extension.shared.settings.preference.ImmediateAction;
+import app.hushtelegram.extension.telegram.misc.MessageFilters;
+import app.hushtelegram.extension.telegram.misc.OutsideTranslateForTests;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowAlertDialog;
+import org.robolectric.shadows.ShadowLooper;
+import org.robolectric.shadows.ShadowToast;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
+
+/**
+ * The settings screen as it draws inside Telegram: a black page whose rows must be readable, and a
+ * row for each patch this build carries and none for the rest.
+ *
+ * <p>On a phone on 2026-09-24 every row title was near-black on black, because the rows took the
+ * host's light activity theme, and the two diagnostics rows had no text at all.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 30)
+@SuppressWarnings("deprecation")
+public class HushTelegramPreferenceFragmentTest {
+    @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
+
+    /** Wording that tells the reader a paused Telegram is an unpatched one, which it isn't. */
+    private static final Pattern UNPATCHED = Pattern.compile("(?i)unpatched|n't patched|not patched|as if it weren");
+
+    /** The row each patch adds, by the title it shows. */
+    private static final Map<PatchFamily, String> ROW_TITLES = new LinkedHashMap<>();
+
+    @Before
+    public void initializeRowTitlesAfterTheContextIsReady() {
+        ROW_TITLES.clear();
+        ROW_TITLES.put(PatchFamily.HIDE_ADS, "Hide ads");
+        ROW_TITLES.put(PatchFamily.HIDE_STORIES, "Hide Stories");
+        ROW_TITLES.put(PatchFamily.HIDE_RECOMMENDATIONS, "Hide recommendations");
+        ROW_TITLES.put(PatchFamily.HIDE_COMMERCE, "Hide Premium, gifts and Stars");
+        ROW_TITLES.put(PatchFamily.HIDE_PROMOTIONAL_BANNERS, "Hide promotional banners");
+        ROW_TITLES.put(PatchFamily.HIDE_SPONSORED_PROXY, "Hide sponsored proxy channel");
+        ROW_TITLES.put(PatchFamily.HIDE_POPULAR_APPS, "Hide popular apps");
+        ROW_TITLES.put(PatchFamily.HIDE_CONTACTS_BLOCK, "Hide contacts on Telegram");
+        ROW_TITLES.put(PatchFamily.HIDE_GREETING_STICKERS, "Hide greeting stickers");
+        ROW_TITLES.put(PatchFamily.DISABLE_CHAT_SWIPE, "No swipe actions on chats");
+        ROW_TITLES.put(PatchFamily.DISABLE_CHANNEL_PULL, "Stop pull to next channel");
+        ROW_TITLES.put(PatchFamily.NORMAL_PASTE, "Use normal paste");
+        ROW_TITLES.put(PatchFamily.SHOW_LOCAL_IDS, "Show user and chat IDs");
+        ROW_TITLES.put(PatchFamily.DISABLE_DOUBLE_TAP_REACTIONS, "Disable double-tap reactions");
+        ROW_TITLES.put(PatchFamily.QUIET_CONTACTS_NAG, "Quiet contacts prompts");
+        ROW_TITLES.put(PatchFamily.HOLIDAY_LOOK, "New Year look all year");
+        ROW_TITLES.put(PatchFamily.USE_SYSTEM_FONT, "Use system font");
+        ROW_TITLES.put(PatchFamily.AMOLED_BLACK, "AMOLED black");
+        ROW_TITLES.put(PatchFamily.HIDE_TRANSLATE_BAR, "Hide translate bar");
+        ROW_TITLES.put(PatchFamily.EXACT_NUMBERS, "Exact numbers");
+        ROW_TITLES.put(PatchFamily.REVEAL_SPOILERS, "Reveal spoilers");
+        ROW_TITLES.put(PatchFamily.HIDE_KEYBOARD_ON_SCROLL, "Hide keyboard on scroll");
+        ROW_TITLES.put(PatchFamily.KEEP_VIDEOS_MUTED, "Keep videos muted on volume keys");
+        ROW_TITLES.put(PatchFamily.SWIPE_BACK_ON_PROFILES, "Swipe back on profiles");
+        ROW_TITLES.put(PatchFamily.HIDE_PHONE_NUMBER, "Hide phone number");
+        ROW_TITLES.put(PatchFamily.MESSAGE_SECONDS, "Message times with seconds");
+        ROW_TITLES.put(PatchFamily.ALLOW_CHAT_BLUR, "Allow chat blur on slower phones");
+        ROW_TITLES.put(PatchFamily.VOICE_ONE_AT_A_TIME, "Play voice messages one at a time");
+        ROW_TITLES.put(PatchFamily.NO_HAPTICS, "Stop vibrations on taps");
+        ROW_TITLES.put(PatchFamily.REACTION_EFFECTS_OFF, "Turn off reaction effects");
+        ROW_TITLES.put(PatchFamily.HIDE_FOLDER_COUNTERS, "Hide folder tab counters");
+        ROW_TITLES.put(PatchFamily.CHAT_TYPE_FOLDERS, "Folders by chat type");
+        ROW_TITLES.put(PatchFamily.FORWARD_HIDE_SENDER, "Hide sender names when forwarding");
+        ROW_TITLES.put(PatchFamily.VOICE_MUSIC_PLAYER, "Voice messages in the music player");
+        ROW_TITLES.put(PatchFamily.SILENCE_NON_CONTACTS, "Silence people outside your contacts");
+        ROW_TITLES.put(PatchFamily.DISABLE_ARCHIVE_PULL, "Disable pull to archive");
+        ROW_TITLES.put(PatchFamily.REAR_CAMERA_FIRST, "Start the camera on the rear lens");
+        ROW_TITLES.put(PatchFamily.HIDE_GALLERY_CAMERA_TILE, "Hide gallery camera tile");
+        ROW_TITLES.put(PatchFamily.HIDE_STICKER_TIME, "Hide time on stickers");
+        ROW_TITLES.put(PatchFamily.CHANGE_STICKER_SIZE, "Change sticker size");
+        ROW_TITLES.put(PatchFamily.IGNORE_MUTED_MENTIONS, "Ignore mentions in muted chats");
+        ROW_TITLES.put(PatchFamily.HIDE_BLOCKED_IN_GROUPS, "Hide blocked users in groups");
+        ROW_TITLES.put(PatchFamily.HIDE_BY_KEYWORD, "Hide messages by keyword");
+        ROW_TITLES.put(PatchFamily.HIDE_FEATURES_AND_INVITE, "Hide Telegram Features and Invite Friends");
+        ROW_TITLES.put(PatchFamily.MESSAGE_MENU_REPEAT, "Add Repeat to the message menu");
+        ROW_TITLES.put(PatchFamily.KEEP_DELETED_MESSAGES, "Keep deleted messages");
+        ROW_TITLES.put(PatchFamily.ASK_BEFORE_STICKER, "Ask before sending a sticker");
+        ROW_TITLES.put(PatchFamily.BETA_LOGS_OFF, "Turn off beta debug logs");
+        ROW_TITLES.put(PatchFamily.OUTSIDE_TRANSLATE, "Translate with an outside service");
+        ROW_TITLES.put(PatchFamily.HIDE_CHANNEL_BUTTONS, "Hide channel bar buttons");
+        ROW_TITLES.put(PatchFamily.HIDE_SEND_AS, "Hide Send as button");
+        ROW_TITLES.put(PatchFamily.HIDE_CONTACTS_TAB, "Hide Contacts tab");
+        ROW_TITLES.put(PatchFamily.FASTER_DOWNLOADS, "Faster downloads");
+        ROW_TITLES.put(PatchFamily.SAVE_DOWNLOADS, "Save downloaded files");
+        ROW_TITLES.put(PatchFamily.DISABLE_ANALYTICS, "Stop usage reports");
+        ROW_TITLES.put(PatchFamily.DISABLE_CALL_DEBUG, "Stop call diagnostics");
+        ROW_TITLES.put(PatchFamily.DISABLE_DRAFT_PREVIEWS, "No previews before sending");
+        ROW_TITLES.put(PatchFamily.GALLERY_CAMERA_ON_TAP, "Camera only on tap");
+        ROW_TITLES.put(PatchFamily.OPEN_EXTERNAL_LINKS, "Open links externally");
+        ROW_TITLES.put(PatchFamily.STRIP_LINK_TRACKING, "Remove link tracking tags");
+        ROW_TITLES.put(PatchFamily.DISABLE_UPDATE_CHECKS, "Turn off Telegram's update checks");
+        ROW_TITLES.put(PatchFamily.REPAIR_FIREBASE_PUSH, "Repair Firebase push registration");
+        ROW_TITLES.put(PatchFamily.UNIFIED_PUSH, "UnifiedPush notifications");
+    }
+
+    /** The sections every build has, in the order they're drawn. */
+    private static final List<String> EVERY_BUILD = Arrays.asList(
+            "Links", "Updates", "Pause", "Settings backup", "Diagnostics", "About");
+
+    @After
+    public void restore() {
+        PatchFamily.inBuildForTests = null;
+        PatchFamily.staysWhilePausedForTests = null;
+        PatchFamily.capabilitiesForTests = null;
+        PauseForTests.resume();
+        BaseSettings.SAFE_MODE.resetToDefault();
+    }
+
+    @Test
+    public void everyRowHasATitleAndLightText() {
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertReadable(rowsOf(controller));
+        }
+    }
+
+    /**
+     * A test JVM has no patched status flags, so the test above sees only the rows every build
+     * has. This one draws the screen with every patch in.
+     */
+    @Test
+    public void withEveryPatchInEveryRowIsReadableAndNoneCallsAPausedTelegramUnpatched() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        // Every family in this build has a switch, so none has a staysWhilePaused of its own and
+        // the row this test looks for would never be drawn for real. staysWhilePausedForTests
+        // substitutes one, so the row and its wiring to the summary stay covered.
+        PatchFamily.staysWhilePausedForTests = Collections.singletonMap(PatchFamily.HIDE_ADS,
+                "the sponsored message cache cleared when you patched");
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            List<Preference> rows = rowsOf(controller);
+            assertReadable(rows);
+
+            Set<String> switchKeys = new HashSet<>();
+            for (PatchFamily family : PatchFamily.values()) {
+                for (BooleanSetting setting : family.switches) switchKeys.add(setting.key);
+            }
+            // The settings entry's own switches are Pause's to turn off too.
+            for (BooleanSetting setting : PatchFamily.ENTRY_SWITCHES) switchKeys.add(setting.key);
+            Set<String> shown = new HashSet<>();
+            Preference stays = null;
+            for (Preference row : rows) {
+                String text = row.getTitle() + " " + row.getSummary();
+                assertFalse("\"" + text + "\" says a paused Telegram is unpatched", UNPATCHED.matcher(text).find());
+                if (row instanceof SwitchPreference && switchKeys.contains(row.getKey())) shown.add(row.getKey());
+                if (HushTelegramPreferenceFragment.STAYS_WHILE_PAUSED.contentEquals(row.getTitle())) stays = row;
+            }
+            assertEquals("a switch Pause turns off is missing from the screen", switchKeys, shown);
+            assertNotNull("nothing on the screen says what Pause can't reach", stays);
+            assertEquals("Pause", stays.getParent().getTitle());
+            assertEquals(PatchFamily.staysWhilePausedSummary(EnumSet.allOf(PatchFamily.class)),
+                    String.valueOf(stays.getSummary()));
+
+            // Pause covers runtime features and explicitly keeps debugging available.
+            int pause = indexOfKey(rows, BaseSettings.PAUSED.key);
+            assertTrue("the Pause row is missing", pause >= 0);
+            for (String key : switchKeys) {
+                assertTrue(key + " is drawn below the Pause row", indexOfKey(rows, key) < pause);
+            }
+            assertTrue("Debug logging is drawn above the Pause row", indexOfKey(rows, BaseSettings.DEBUG.key) > pause);
+            assertTrue(String.valueOf(rows.get(pause).getSummary()),
+                    String.valueOf(rows.get(pause).getSummary()).contains("every switch except Debug logging acts as if it were off. Your choices stay saved. Edits made when you patched stay in"));
+        }
+    }
+
+    /**
+     * Each patch's row is on the screen only when the patch is in the build: alone, with every
+     * other patch, and not at all. A section with nothing of its build to show isn't drawn, and the
+     * sections every build needs always are.
+     */
+    @Test
+    public void theFeatureRowsAreThePatchesInThisBuild() throws Exception {
+        List<Set<PatchFamily>> builds = new ArrayList<>();
+        builds.add(EnumSet.noneOf(PatchFamily.class));
+        for (PatchFamily family : PatchFamily.values()) builds.add(EnumSet.of(family));
+        builds.add(EnumSet.allOf(PatchFamily.class));
+        assertEquals("every patch needs its row here", EnumSet.allOf(PatchFamily.class), ROW_TITLES.keySet());
+
+        List<String> wrong = new ArrayList<>();
+        for (Set<PatchFamily> build : builds) {
+            PatchFamily.inBuildForTests = build;
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                HushTelegramPreferenceFragment page = pageOf(controller);
+                List<Preference> rows = new ArrayList<>();
+                collect(page.getPreferenceScreen(), rows);
+                Set<String> titles = new HashSet<>();
+                for (Preference row : rows) titles.add(String.valueOf(row.getTitle()));
+                for (Map.Entry<PatchFamily, String> row : ROW_TITLES.entrySet()) {
+                    if (build.contains(row.getKey()) != titles.contains(row.getValue())) {
+                        wrong.add(build + ": " + row.getValue() + (build.contains(row.getKey()) ? " is missing" : " is shown"));
+                    }
+                }
+                for (PatchFamily family : PatchFamily.values()) {
+                    for (BooleanSetting setting : family.switches) {
+                        boolean drawn = page.findPreference(setting.key) != null;
+                        if (drawn != build.contains(family)) wrong.add(build + ": " + setting.key + (drawn ? " is drawn" : " isn't drawn"));
+                    }
+                }
+
+                List<String> sections = sections(page);
+                // A page for each Manager category group this build has a switch in, then the pages every build has.
+                Set<String> holding = new HashSet<>();
+                for (PatchFamily family : build) holding.add(pageOf(family));
+                List<String> expected = new ArrayList<>();
+                for (String title : ManagerCategories.PAGE_ORDER) if (holding.contains(title)) expected.add(title);
+                expected.addAll(EVERY_BUILD);
+                if (!expected.equals(sections)) wrong.add(build + ": sections " + sections);
+            }
+        }
+        assertEquals(Collections.emptyList(), wrong);
+    }
+
+    /** Each patch's row says what it does, in Telegram's own words. */
+    @Test
+    public void eachPatchsRowSaysWhatItDoes() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            assertEquals("Hide ads", String.valueOf(page.findPreference(Settings.HIDE_ADS.key).getTitle()));
+            assertEquals("Removes sponsored messages in channels, sponsored accounts in search and ads in videos. "
+                    + "They're never loaded, so none count as seen.",
+                    String.valueOf(page.findPreference(Settings.HIDE_ADS.key).getSummary()));
+            assertEquals("Hide Stories", String.valueOf(page.findPreference(Settings.HIDE_STORIES.key).getTitle()));
+            assertEquals("Removes the story bar above your chats, the rings around profile pictures and the Post Story"
+                    + " button. Profile stories and archives stay.",
+                    String.valueOf(page.findPreference(Settings.HIDE_STORIES.key).getSummary()));
+            assertEquals("Hide promotional banners", String.valueOf(page.findPreference(Settings.HIDE_PROMOTIONAL_BANNERS.key).getTitle()));
+            assertEquals("Hides the Premium, birthday and low Stars balance banners above your chat list. Account "
+                    + "security notices and other suggestions still show.",
+                    String.valueOf(page.findPreference(Settings.HIDE_PROMOTIONAL_BANNERS.key).getSummary()));
+            assertEquals("Hide sponsored proxy channel", String.valueOf(page.findPreference(Settings.HIDE_SPONSORED_PROXY.key).getTitle()));
+            assertEquals("Hides the sponsored channel a proxy adds to your chat list and folders. Your proxy settings "
+                    + "aren't touched.",
+                    String.valueOf(page.findPreference(Settings.HIDE_SPONSORED_PROXY.key).getSummary()));
+            assertEquals("Stop usage reports", String.valueOf(page.findPreference(Settings.DISABLE_ANALYTICS.key).getTitle()));
+            assertEquals("Stops usage reports to Telegram, like how long you read each channel post and what you tap "
+                    + "on Premium screens. Messages and calls work as before. Firebase crash and session reports "
+                    + "stop too, from the next time Telegram starts.",
+                    String.valueOf(page.findPreference(Settings.DISABLE_ANALYTICS.key).getSummary()));
+            assertEquals("Turn off Telegram's update checks", String.valueOf(page.findPreference(Settings.DISABLE_UPDATE_CHECKS.key).getTitle()));
+            assertEquals("Telegram stops offering updates from telegram.org. Those can't install over this patched "
+                    + "build, so patch each new version in Morphe Manager instead.",
+                    String.valueOf(page.findPreference(Settings.DISABLE_UPDATE_CHECKS.key).getSummary()));
+            assertEquals("Stop pull to next channel", String.valueOf(page.findPreference(Settings.DISABLE_CHANNEL_PULL.key).getTitle()));
+            assertEquals("Pulling up at the bottom of a channel only scrolls. Open the next channel from your chat list.",
+                    String.valueOf(page.findPreference(Settings.DISABLE_CHANNEL_PULL.key).getSummary()));
+            assertEquals("Stop pull to next topic", String.valueOf(page.findPreference(Settings.DISABLE_TOPIC_PULL.key).getTitle()));
+            assertEquals("Pulling up at the bottom of a forum topic only scrolls. Open the next topic from the topic "
+                    + "list.",
+                    String.valueOf(page.findPreference(Settings.DISABLE_TOPIC_PULL.key).getSummary()));
+            // Topic pulls keep Telegram's behavior until someone turns their own switch on.
+            assertFalse(Settings.DISABLE_TOPIC_PULL.key,
+                    ((SwitchPreference) page.findPreference(Settings.DISABLE_TOPIC_PULL.key)).isChecked());
+            assertEquals("Show where a profile photo is stored", String.valueOf(page.findPreference(Settings.PROFILE_DATA_CENTER.key).getTitle()));
+            assertEquals("A profile's menu also shows which of Telegram's five data centers (its server locations) "
+                    + "stores the profile photo. No photo, no number.",
+                    String.valueOf(page.findPreference(Settings.PROFILE_DATA_CENTER.key).getSummary()));
+            // The data center row stays out of profile menus until its own switch is turned on.
+            assertFalse(Settings.PROFILE_DATA_CENTER.key,
+                    ((SwitchPreference) page.findPreference(Settings.PROFILE_DATA_CENTER.key)).isChecked());
+            assertEquals("Repair Firebase push registration", String.valueOf(page.findPreference(Settings.REPAIR_FIREBASE_PUSH.key).getTitle()));
+            assertEquals("Tries to help this patched Telegram sign up for push notifications with Firebase, Google's "
+                    + "notification service, using Telegram's original certificate. Notification permission and "
+                    + "battery settings still apply. A change here applies after Telegram restarts.",
+                    String.valueOf(page.findPreference(Settings.REPAIR_FIREBASE_PUSH.key).getSummary()));
+            assertEquals("UnifiedPush notifications", String.valueOf(page.findPreference(Settings.UNIFIED_PUSH.key).getTitle()));
+            assertEquals("For phones where Firebase notifications don't arrive. Telegram signs up an address from a "
+                    + "UnifiedPush app like ntfy, and Telegram's servers call it to wake Telegram when something "
+                    + "arrives. The messages still come from Telegram itself. Turned off, Telegram goes back to "
+                    + "Firebase the next time it starts.",
+                    String.valueOf(page.findPreference(Settings.UNIFIED_PUSH.key).getSummary()));
+            // Telegram keeps signing up with Firebase until the switch is turned on.
+            assertFalse(Settings.UNIFIED_PUSH.key,
+                    ((SwitchPreference) page.findPreference(Settings.UNIFIED_PUSH.key)).isChecked());
+            // With no UnifiedPush app installed, the row under it says what to install.
+            assertEquals("Push app", String.valueOf(page.findPreference(UnifiedPushPicker.KEY).getTitle()));
+            assertEquals("Install a UnifiedPush app like ntfy, then come back here.",
+                    String.valueOf(page.findPreference(UnifiedPushPicker.KEY).getSummary()));
+            assertEquals("Open links externally", String.valueOf(page.findPreference(Settings.OPEN_EXTERNAL_LINKS.key).getTitle()));
+            assertEquals("Opens normal web links in your browser. Telegram links, sign-in and payment pages keep "
+                    + "working the way they did.",
+                    String.valueOf(page.findPreference(Settings.OPEN_EXTERNAL_LINKS.key).getSummary()));
+            assertEquals("Remove link tracking tags", String.valueOf(page.findPreference(Settings.STRIP_LINK_TRACKING.key).getTitle()));
+            assertEquals("Removes tracking tags like utm_source, gclid and fbclid from links you open or share. A link"
+                    + " with any other tag is left unchanged.",
+                    String.valueOf(page.findPreference(Settings.STRIP_LINK_TRACKING.key).getSummary()));
+            // Browser routing is on as shipped; optional tracking cleaning has its own off default.
+            for (BooleanSetting setting : Arrays.asList(Settings.HIDE_ADS, Settings.DISABLE_ANALYTICS,
+                    Settings.DISABLE_UPDATE_CHECKS, Settings.HIDE_PROMOTIONAL_BANNERS, Settings.HIDE_SPONSORED_PROXY,
+                    Settings.HIDE_POPULAR_APPS, Settings.OPEN_EXTERNAL_LINKS, Settings.DISABLE_CHANNEL_PULL,
+                    Settings.REPAIR_FIREBASE_PUSH)) {
+                assertTrue(setting.key, ((SwitchPreference) page.findPreference(setting.key)).isChecked());
+            }
+            assertFalse(Settings.STRIP_LINK_TRACKING.key,
+                    ((SwitchPreference) page.findPreference(Settings.STRIP_LINK_TRACKING.key)).isChecked());
+            assertEquals("No automatic sign-in on Telegram's sites",
+                    String.valueOf(page.findPreference(Settings.SKIP_AUTOLOGIN.key).getTitle()));
+            assertEquals("Telegram adds a sign-in token for your account to links to some of its own websites. With this "
+                    + "on, those links open without it, and you can sign in there yourself.",
+                    String.valueOf(page.findPreference(Settings.SKIP_AUTOLOGIN.key).getSummary()));
+            // Telegram's sites keep signing you in until someone turns the switch on.
+            assertFalse(Settings.SKIP_AUTOLOGIN.key,
+                    ((SwitchPreference) page.findPreference(Settings.SKIP_AUTOLOGIN.key)).isChecked());
+            assertEquals("No previews before sending", String.valueOf(page.findPreference(Settings.DISABLE_DRAFT_PREVIEWS.key).getTitle()));
+            assertEquals("Telegram doesn't look up link previews for messages you haven't sent yet, including shares, "
+                    + "polls, story links and bots. Sent messages still get one.",
+                    String.valueOf(page.findPreference(Settings.DISABLE_DRAFT_PREVIEWS.key).getSummary()));
+            // Draft previews keep Telegram's behavior until someone turns the switch on.
+            assertFalse(Settings.DISABLE_DRAFT_PREVIEWS.key,
+                    ((SwitchPreference) page.findPreference(Settings.DISABLE_DRAFT_PREVIEWS.key)).isChecked());
+            assertEquals("Keep drafts on this phone", String.valueOf(page.findPreference(Settings.LOCAL_DRAFTS.key).getTitle()));
+            assertEquals("A message you start but don't send stays on this phone and stops syncing to your other devices. "
+                    + "Clearing a draft still clears it there.",
+                    String.valueOf(page.findPreference(Settings.LOCAL_DRAFTS.key).getSummary()));
+            // Drafts keep syncing the way Telegram's do until someone turns the switch on.
+            assertFalse(Settings.LOCAL_DRAFTS.key,
+                    ((SwitchPreference) page.findPreference(Settings.LOCAL_DRAFTS.key)).isChecked());
+            assertEquals("Keep searches on this phone", String.valueOf(page.findPreference(Settings.LOCAL_SEARCH.key).getTitle()));
+            assertEquals("What you type in search's Chats tab isn't sent to Telegram. It finds the chats, contacts and "
+                    + "recent searches on this phone, but not messages, public accounts or posts. The other tabs search "
+                    + "as usual.",
+                    String.valueOf(page.findPreference(Settings.LOCAL_SEARCH.key).getSummary()));
+            // Search keeps asking Telegram's server until someone turns the switch on.
+            assertFalse(Settings.LOCAL_SEARCH.key,
+                    ((SwitchPreference) page.findPreference(Settings.LOCAL_SEARCH.key)).isChecked());
+            assertEquals("Camera only on tap", String.valueOf(page.findPreference(Settings.GALLERY_CAMERA_ON_TAP.key).getTitle()));
+            assertEquals("Opening the attachment gallery doesn't start the camera or ask for camera access. Tap the "
+                    + "camera tile to start it.",
+                    String.valueOf(page.findPreference(Settings.GALLERY_CAMERA_ON_TAP.key).getSummary()));
+            // The gallery's camera starts as Telegram's does until someone turns the switch on.
+            assertFalse(Settings.GALLERY_CAMERA_ON_TAP.key,
+                    ((SwitchPreference) page.findPreference(Settings.GALLERY_CAMERA_ON_TAP.key)).isChecked());
+            assertEquals("Hide popular apps", String.valueOf(page.findPreference(Settings.HIDE_POPULAR_APPS.key).getTitle()));
+            assertEquals("Hides the Popular apps list on the Apps tab of search, and doesn't ask Telegram for it. Apps"
+                    + " you've opened and other results stay.",
+                    String.valueOf(page.findPreference(Settings.HIDE_POPULAR_APPS.key).getSummary()));
+            assertEquals("When your chat list is short, Telegram lists your contacts below it. This hides that list "
+                    + "and its heading. Chats, folders and search stay.",
+                    String.valueOf(page.findPreference(Settings.HIDE_CONTACTS_BLOCK.key).getSummary()));
+            assertEquals("Empty private chats stop suggesting a sticker to say hello. Their other text and notices, "
+                    + "and the sticker picker, stay.",
+                    String.valueOf(page.findPreference(Settings.HIDE_GREETING_STICKERS.key).getSummary()));
+            // Contact suggestions and greeting stickers stay as Telegram shows them until someone turns their switch on.
+            assertFalse(Settings.HIDE_CONTACTS_BLOCK.key, ((SwitchPreference) page.findPreference(Settings.HIDE_CONTACTS_BLOCK.key)).isChecked());
+            assertFalse(Settings.HIDE_GREETING_STICKERS.key, ((SwitchPreference) page.findPreference(Settings.HIDE_GREETING_STICKERS.key)).isChecked());
+            assertEquals("No swipe actions on chats", String.valueOf(page.findPreference(Settings.DISABLE_CHAT_SWIPE.key).getTitle()));
+            assertEquals("Swiping a chat in your list no longer archives, mutes, pins, deletes or marks it read. Press"
+                    + " and hold still offers every action.",
+                    String.valueOf(page.findPreference(Settings.DISABLE_CHAT_SWIPE.key).getSummary()));
+            // Chat rows swipe as Telegram's do until someone turns the switch on.
+            assertFalse(Settings.DISABLE_CHAT_SWIPE.key,
+                    ((SwitchPreference) page.findPreference(Settings.DISABLE_CHAT_SWIPE.key)).isChecked());
+            assertEquals("Quiet contacts prompts", String.valueOf(page.findPreference(Settings.QUIET_CONTACTS_NAG.key).getTitle()));
+            assertEquals("After you say no to contacts access, the Contacts tab stops asking again and its warning "
+                    + "badge goes away.",
+                    String.valueOf(page.findPreference(Settings.QUIET_CONTACTS_NAG.key).getSummary()));
+            // Telegram asks once as before, so the switch ships on.
+            assertTrue(Settings.QUIET_CONTACTS_NAG.key,
+                    ((SwitchPreference) page.findPreference(Settings.QUIET_CONTACTS_NAG.key)).isChecked());
+            assertEquals("New Year look all year", String.valueOf(page.findPreference(Settings.HOLIDAY_LOOK.key).getTitle()));
+            assertEquals("Shows Telegram's Santa hat and New Year snow all year, not only around New Year. Snow falls "
+                    + "on the chat list's top bar and on chat backgrounds once Wallpaper rotation is on under Power Saving, in Effects in Chats.",
+                    String.valueOf(page.findPreference(Settings.HOLIDAY_LOOK.key).getSummary()));
+            // Telegram keeps its own holiday dates until someone turns the switch on.
+            assertFalse(Settings.HOLIDAY_LOOK.key,
+                    ((SwitchPreference) page.findPreference(Settings.HOLIDAY_LOOK.key)).isChecked());
+            assertEquals("Use system font", String.valueOf(page.findPreference(Settings.USE_SYSTEM_FONT.key).getTitle()));
+            assertEquals("Bold, italic and code text use your phone's font instead of Telegram's built-in one. Restart"
+                    + " Telegram to see the change.",
+                    String.valueOf(page.findPreference(Settings.USE_SYSTEM_FONT.key).getSummary()));
+            // Telegram's bundled fonts stay until someone turns the switch on.
+            assertFalse(Settings.USE_SYSTEM_FONT.key,
+                    ((SwitchPreference) page.findPreference(Settings.USE_SYSTEM_FONT.key)).isChecked());
+            assertEquals("AMOLED black", String.valueOf(page.findPreference(Settings.AMOLED_BLACK.key).getTitle()));
+            assertEquals("Night and Dark themes use pure black screens. Message bubbles and menus keep their colors. "
+                    + "Restart Telegram to see the change.",
+                    String.valueOf(page.findPreference(Settings.AMOLED_BLACK.key).getSummary()));
+            // Telegram's own theme colors stay until someone turns the switch on.
+            assertFalse(Settings.AMOLED_BLACK.key,
+                    ((SwitchPreference) page.findPreference(Settings.AMOLED_BLACK.key)).isChecked());
+            assertEquals("Hide translate bar", String.valueOf(page.findPreference(Settings.HIDE_TRANSLATE_BAR.key).getTitle()));
+            assertEquals("Chats in another language stop showing the translate bar at the top. Translate moves to the "
+                    + "chat's menu, and a chat you're translating keeps its bar.",
+                    String.valueOf(page.findPreference(Settings.HIDE_TRANSLATE_BAR.key).getSummary()));
+            // Telegram's translate bar stays until someone turns the switch on.
+            assertFalse(Settings.HIDE_TRANSLATE_BAR.key,
+                    ((SwitchPreference) page.findPreference(Settings.HIDE_TRANSLATE_BAR.key)).isChecked());
+            assertEquals("Exact numbers", String.valueOf(page.findPreference(Settings.EXACT_NUMBERS.key).getTitle()));
+            assertEquals("Member, subscriber, view, reply and reaction counts show in full, like 12,345 instead of "
+                    + "12.3K.",
+                    String.valueOf(page.findPreference(Settings.EXACT_NUMBERS.key).getSummary()));
+            // Counts stay short until the switch is turned on.
+            assertFalse(Settings.EXACT_NUMBERS.key,
+                    ((SwitchPreference) page.findPreference(Settings.EXACT_NUMBERS.key)).isChecked());
+            assertEquals("Reveal spoilers", String.valueOf(page.findPreference(Settings.REVEAL_SPOILERS.key).getTitle()));
+            assertEquals("Spoiler text, photos and videos show right away without a tap. View-once media, sensitive "
+                    + "content and login codes stay covered.",
+                    String.valueOf(page.findPreference(Settings.REVEAL_SPOILERS.key).getSummary()));
+            // Spoilers stay covered until the switch is turned on.
+            assertFalse(Settings.REVEAL_SPOILERS.key,
+                    ((SwitchPreference) page.findPreference(Settings.REVEAL_SPOILERS.key)).isChecked());
+            assertEquals("Hide keyboard on scroll", String.valueOf(page.findPreference(Settings.HIDE_KEYBOARD_ON_SCROLL.key).getTitle()));
+            assertEquals("The keyboard closes when you start scrolling a chat. The emoji and sticker panel stays open.",
+                    String.valueOf(page.findPreference(Settings.HIDE_KEYBOARD_ON_SCROLL.key).getSummary()));
+            // The keyboard stays up on scroll until the switch is turned on.
+            assertFalse(Settings.HIDE_KEYBOARD_ON_SCROLL.key,
+                    ((SwitchPreference) page.findPreference(Settings.HIDE_KEYBOARD_ON_SCROLL.key)).isChecked());
+            assertEquals("Keep videos muted on volume keys", String.valueOf(page.findPreference(Settings.KEEP_VIDEOS_MUTED.key).getTitle()));
+            assertEquals("Volume keys only change the volume. They no longer start the video or round video on screen "
+                    + "with sound. Tap a video to hear it.",
+                    String.valueOf(page.findPreference(Settings.KEEP_VIDEOS_MUTED.key).getSummary()));
+            // The chat gets volume keys until the switch is turned on.
+            assertFalse(Settings.KEEP_VIDEOS_MUTED.key,
+                    ((SwitchPreference) page.findPreference(Settings.KEEP_VIDEOS_MUTED.key)).isChecked());
+            assertEquals("Swipe back on profiles", String.valueOf(page.findPreference(Settings.SWIPE_BACK_ON_PROFILES.key).getTitle()));
+            assertEquals("Swiping right on a profile's photos or media tabs goes back, like the rest of the profile, "
+                    + "instead of showing the previous photo or tab.",
+                    String.valueOf(page.findPreference(Settings.SWIPE_BACK_ON_PROFILES.key).getSummary()));
+            // The profile keeps its swipes until the switch is turned on.
+            assertFalse(Settings.SWIPE_BACK_ON_PROFILES.key,
+                    ((SwitchPreference) page.findPreference(Settings.SWIPE_BACK_ON_PROFILES.key)).isChecked());
+            assertEquals("Hide phone number", String.valueOf(page.findPreference(Settings.HIDE_PHONE_NUMBER.key).getTitle()));
+            assertEquals("Your own phone number shows as dots in the side menu, Settings and your profile, which helps"
+                    + " with screenshots. Others' numbers stay visible.",
+                    String.valueOf(page.findPreference(Settings.HIDE_PHONE_NUMBER.key).getSummary()));
+            // Your number shows until the switch is turned on.
+            assertFalse(Settings.HIDE_PHONE_NUMBER.key,
+                    ((SwitchPreference) page.findPreference(Settings.HIDE_PHONE_NUMBER.key)).isChecked());
+            assertEquals("Don't share my number by default",
+                    String.valueOf(page.findPreference(Settings.SHARE_NUMBER_UNTICKED.key).getTitle()));
+            assertEquals("When you add someone as a contact from their chat, Telegram ticks the box that shares your phone "
+                    + "number with them. With this on, the box starts clear and your number goes only if you tick it.",
+                    String.valueOf(page.findPreference(Settings.SHARE_NUMBER_UNTICKED.key).getSummary()));
+            // The share box starts ticked the way Telegram's does until someone turns the switch on.
+            assertFalse(Settings.SHARE_NUMBER_UNTICKED.key,
+                    ((SwitchPreference) page.findPreference(Settings.SHARE_NUMBER_UNTICKED.key)).isChecked());
+            assertEquals("Message times with seconds", String.valueOf(page.findPreference(Settings.MESSAGE_SECONDS.key).getTitle()));
+            assertEquals("Each message's time includes seconds, like 9:41:27 PM, so messages sent close together are "
+                    + "easy to tell apart.",
+                    String.valueOf(page.findPreference(Settings.MESSAGE_SECONDS.key).getSummary()));
+            // Message times keep Telegram's format until the switch is turned on.
+            assertFalse(Settings.MESSAGE_SECONDS.key,
+                    ((SwitchPreference) page.findPreference(Settings.MESSAGE_SECONDS.key)).isChecked());
+            assertEquals("Allow chat blur on slower phones", String.valueOf(page.findPreference(Settings.ALLOW_CHAT_BLUR.key).getTitle()));
+            assertEquals("Telegram only blurs chat headers and panels on fast phones. This lets any phone do it, once "
+                    + "Blur in chat is on under Power saving.",
+                    String.valueOf(page.findPreference(Settings.ALLOW_CHAT_BLUR.key).getSummary()));
+            // Telegram rates the phone until the switch is turned on.
+            assertFalse(Settings.ALLOW_CHAT_BLUR.key,
+                    ((SwitchPreference) page.findPreference(Settings.ALLOW_CHAT_BLUR.key)).isChecked());
+            assertEquals("Play voice messages one at a time", String.valueOf(page.findPreference(Settings.VOICE_ONE_AT_A_TIME.key).getTitle()));
+            assertEquals("When a voice or video message ends, the next one doesn't start by itself.",
+                    String.valueOf(page.findPreference(Settings.VOICE_ONE_AT_A_TIME.key).getSummary()));
+            // Telegram plays the next voice message until the switch is turned on.
+            assertFalse(Settings.VOICE_ONE_AT_A_TIME.key,
+                    ((SwitchPreference) page.findPreference(Settings.VOICE_ONE_AT_A_TIME.key)).isChecked());
+            assertEquals("Stop vibrations on taps", String.valueOf(page.findPreference(Settings.NO_HAPTICS.key).getTitle()));
+            assertEquals("Taps, long presses, swipes and wrong entries no longer vibrate the phone. Incoming calls "
+                    + "still vibrate, and notifications follow your own settings.",
+                    String.valueOf(page.findPreference(Settings.NO_HAPTICS.key).getSummary()));
+            // Telegram vibrates until the switch is turned on.
+            assertFalse(Settings.NO_HAPTICS.key,
+                    ((SwitchPreference) page.findPreference(Settings.NO_HAPTICS.key)).isChecked());
+            assertEquals("Turn off reaction effects", String.valueOf(page.findPreference(Settings.REACTION_EFFECTS_OFF.key).getTitle()));
+            assertEquals("When someone reacts to a message, the emoji doesn't fly across the screen and burst. The "
+                    + "reaction still shows on the message.",
+                    String.valueOf(page.findPreference(Settings.REACTION_EFFECTS_OFF.key).getSummary()));
+            // Reaction effects play until the switch is turned on.
+            assertFalse(Settings.REACTION_EFFECTS_OFF.key,
+                    ((SwitchPreference) page.findPreference(Settings.REACTION_EFFECTS_OFF.key)).isChecked());
+            assertEquals("Hide folder tab counters", String.valueOf(page.findPreference(Settings.HIDE_FOLDER_COUNTERS.key).getTitle()));
+            assertEquals("Folder tabs above the chat list show just their names, without unread counts. Chats stay "
+                    + "unread and the app icon badge doesn't change.",
+                    String.valueOf(page.findPreference(Settings.HIDE_FOLDER_COUNTERS.key).getSummary()));
+            // Folder tabs show their counts until the switch is turned on.
+            assertFalse(Settings.HIDE_FOLDER_COUNTERS.key,
+                    ((SwitchPreference) page.findPreference(Settings.HIDE_FOLDER_COUNTERS.key)).isChecked());
+            assertEquals("Folders by chat type", String.valueOf(page.findPreference(Settings.CHAT_TYPE_FOLDERS.key).getTitle()));
+            assertEquals("Turning this on makes Private, Groups, Channels and Bots folders, as tabs above the chat list "
+                    + "and on your other devices. Turning it off removes the ones it made, unless you renamed or changed them.",
+                    String.valueOf(page.findPreference(Settings.CHAT_TYPE_FOLDERS.key).getSummary()));
+            // No folders are made until the switch is turned on.
+            assertFalse(Settings.CHAT_TYPE_FOLDERS.key,
+                    ((SwitchPreference) page.findPreference(Settings.CHAT_TYPE_FOLDERS.key)).isChecked());
+            assertEquals("Hide sender names when forwarding", String.valueOf(page.findPreference(Settings.FORWARD_HIDE_SENDER.key).getTitle()));
+            assertEquals("Each new forward starts with Hide sender's name turned on, so copies arrive without the "
+                    + "original author. You can still turn it off before sending.",
+                    String.valueOf(page.findPreference(Settings.FORWARD_HIDE_SENDER.key).getSummary()));
+            // Forwards show the sender until the switch is turned on.
+            assertFalse(Settings.FORWARD_HIDE_SENDER.key,
+                    ((SwitchPreference) page.findPreference(Settings.FORWARD_HIDE_SENDER.key)).isChecked());
+            assertEquals("Voice messages in the music player", String.valueOf(page.findPreference(Settings.VOICE_MUSIC_PLAYER.key).getTitle()));
+            assertEquals("While a voice message plays, tapping the bar above the chat opens the full music player, "
+                    + "where you can drag to skip around, instead of jumping to the message.",
+                    String.valueOf(page.findPreference(Settings.VOICE_MUSIC_PLAYER.key).getSummary()));
+            // A voice message keeps jumping to the chat until the switch is turned on.
+            assertFalse(Settings.VOICE_MUSIC_PLAYER.key,
+                    ((SwitchPreference) page.findPreference(Settings.VOICE_MUSIC_PLAYER.key)).isChecked());
+            assertEquals("Faster downloads", String.valueOf(page.findPreference(Settings.FASTER_DOWNLOADS.key).getTitle()));
+            assertEquals("Files download in 512 KB pieces, 8 at a time, instead of 128 KB pieces 4 at a time. If a big "
+                    + "piece fails, Telegram goes back to small ones. The next download picks this up.",
+                    String.valueOf(page.findPreference(Settings.FASTER_DOWNLOADS.key).getSummary()));
+            // Downloads keep Telegram's piece size until the switch is turned on.
+            assertFalse(Settings.FASTER_DOWNLOADS.key,
+                    ((SwitchPreference) page.findPreference(Settings.FASTER_DOWNLOADS.key)).isChecked());
+            assertEquals("Save downloaded files", String.valueOf(page.findPreference(Settings.SAVE_DOWNLOADS.key).getTitle()));
+            assertEquals("Each file or song you download also goes to Download/Telegram on your phone, where file "
+                    + "managers and other apps can open it. Files from secret chats and chats that don't allow saving "
+                    + "stay in Telegram.",
+                    String.valueOf(page.findPreference(Settings.SAVE_DOWNLOADS.key).getSummary()));
+            // Downloads stay in Telegram's own folder until the switch is turned on.
+            assertFalse(Settings.SAVE_DOWNLOADS.key,
+                    ((SwitchPreference) page.findPreference(Settings.SAVE_DOWNLOADS.key)).isChecked());
+            assertEquals("Silence people outside your contacts", String.valueOf(page.findPreference(Settings.SILENCE_NON_CONTACTS.key).getTitle()));
+            assertEquals("Private messages from people not in your contacts still show a notification, but without "
+                    + "sound or vibration. Bots, reminders and login codes keep their sound.",
+                    String.valueOf(page.findPreference(Settings.SILENCE_NON_CONTACTS.key).getSummary()));
+            // A stranger's message rings until the switch is turned on.
+            assertFalse(Settings.SILENCE_NON_CONTACTS.key,
+                    ((SwitchPreference) page.findPreference(Settings.SILENCE_NON_CONTACTS.key)).isChecked());
+            assertEquals("Disable pull to archive", String.valueOf(page.findPreference(Settings.DISABLE_ARCHIVE_PULL.key).getTitle()));
+            assertEquals("Pulling down the chat list no longer opens the archive. Use Archived chats in the list's "
+                    + "menu instead. Restart Telegram to see the change.",
+                    String.valueOf(page.findPreference(Settings.DISABLE_ARCHIVE_PULL.key).getSummary()));
+            // A pull brings the hidden archive back until the switch is turned on.
+            assertFalse(Settings.DISABLE_ARCHIVE_PULL.key,
+                    ((SwitchPreference) page.findPreference(Settings.DISABLE_ARCHIVE_PULL.key)).isChecked());
+            assertEquals("Start the camera on the rear lens", String.valueOf(page.findPreference(Settings.REAR_CAMERA_FIRST.key).getTitle()));
+            assertEquals("The camera in the attachment menu always opens on the rear lens, not the lens you used last."
+                    + " You can still flip it.",
+                    String.valueOf(page.findPreference(Settings.REAR_CAMERA_FIRST.key).getSummary()));
+            // The camera opens on the last lens until the switch is turned on.
+            assertFalse(Settings.REAR_CAMERA_FIRST.key,
+                    ((SwitchPreference) page.findPreference(Settings.REAR_CAMERA_FIRST.key)).isChecked());
+            assertEquals("Hide gallery camera tile", String.valueOf(page.findPreference(Settings.HIDE_GALLERY_CAMERA_TILE.key).getTitle()));
+            assertEquals("The attachment menu's photo grid starts with your photos instead of a live camera tile. A "
+                    + "chat picks this up the next time you open it.",
+                    String.valueOf(page.findPreference(Settings.HIDE_GALLERY_CAMERA_TILE.key).getSummary()));
+            // The gallery shows its camera tile until the switch is turned on.
+            assertFalse(Settings.HIDE_GALLERY_CAMERA_TILE.key,
+                    ((SwitchPreference) page.findPreference(Settings.HIDE_GALLERY_CAMERA_TILE.key)).isChecked());
+            assertEquals("Hide time on stickers", String.valueOf(page.findPreference(Settings.HIDE_STICKER_TIME.key).getTitle()));
+            assertEquals("Stickers and big animated emoji no longer show the time and read checks in their corner. "
+                    + "Other messages keep their time.",
+                    String.valueOf(page.findPreference(Settings.HIDE_STICKER_TIME.key).getSummary()));
+            // A sticker shows its time until the switch is turned on.
+            assertFalse(Settings.HIDE_STICKER_TIME.key,
+                    ((SwitchPreference) page.findPreference(Settings.HIDE_STICKER_TIME.key)).isChecked());
+            assertEquals("Change sticker size", String.valueOf(page.findPreference(Settings.CHANGE_STICKER_SIZE.key).getTitle()));
+            assertEquals("Stickers in chats show at the size you pick below. Animated emoji and dice keep Telegram's "
+                    + "size. A chat picks this up the next time you open it.",
+                    String.valueOf(page.findPreference(Settings.CHANGE_STICKER_SIZE.key).getSummary()));
+            // Stickers keep Telegram's size until the switch is turned on.
+            assertFalse(((SwitchPreference) page.findPreference(Settings.CHANGE_STICKER_SIZE.key)).isChecked());
+            assertEquals("Sticker size", String.valueOf(page.findPreference(HushTelegramPreferenceFragment.STICKER_SIZE_ROW).getTitle()));
+            assertEquals("75% of Telegram's size",
+                    String.valueOf(page.findPreference(HushTelegramPreferenceFragment.STICKER_SIZE_ROW).getSummary()));
+            assertEquals("Ignore mentions in muted chats", String.valueOf(page.findPreference(Settings.IGNORE_MUTED_MENTIONS.key).getTitle()));
+            assertEquals("Mentions and replies in groups or channels you've muted no longer notify you. Chats you "
+                    + "haven't muted notify as before.",
+                    String.valueOf(page.findPreference(Settings.IGNORE_MUTED_MENTIONS.key).getSummary()));
+            // Mentions in a muted chat notify until the switch is turned on.
+            assertFalse(Settings.IGNORE_MUTED_MENTIONS.key,
+                    ((SwitchPreference) page.findPreference(Settings.IGNORE_MUTED_MENTIONS.key)).isChecked());
+            assertEquals("Hide blocked users in groups", String.valueOf(page.findPreference(Settings.HIDE_BLOCKED_IN_GROUPS.key).getTitle()));
+            assertEquals("Messages from people you've blocked are left out of groups and supergroups you open, and don't"
+                    + " notify you. Nothing is deleted. Private chats and channel posts stay as they are.",
+                    String.valueOf(page.findPreference(Settings.HIDE_BLOCKED_IN_GROUPS.key).getSummary()));
+            // Blocked people's group messages show until the switch is turned on.
+            assertFalse(Settings.HIDE_BLOCKED_IN_GROUPS.key,
+                    ((SwitchPreference) page.findPreference(Settings.HIDE_BLOCKED_IN_GROUPS.key)).isChecked());
+            assertEquals("Messages in groups and channels that match one of your filters are left out when you open "
+                    + "the chat. Private chats and your own messages stay as they are. Nothing is deleted, and your "
+                    + "filters stay on this phone.",
+                    String.valueOf(page.findPreference(Settings.HIDE_BY_KEYWORD.key).getSummary()));
+            assertFalse(((SwitchPreference) page.findPreference(Settings.HIDE_BY_KEYWORD.key)).isChecked());
+            assertEquals("Filters for groups", String.valueOf(page.findPreference(FilterEditor.GROUPS).getTitle()));
+            assertEquals("No filters yet.", String.valueOf(page.findPreference(FilterEditor.GROUPS).getSummary()));
+            assertEquals("Filters for channels", String.valueOf(page.findPreference(FilterEditor.CHANNELS).getTitle()));
+            assertEquals("No filters yet.", String.valueOf(page.findPreference(FilterEditor.CHANNELS).getSummary()));
+            assertEquals("Hide Telegram Features and Invite Friends", String.valueOf(page.findPreference(Settings.HIDE_FEATURES_AND_INVITE.key).getTitle()));
+            assertEquals("Removes the Telegram Features row from Settings and Invite Friends from Contacts. With no "
+                    + "contacts yet, the invite list goes too.",
+                    String.valueOf(page.findPreference(Settings.HIDE_FEATURES_AND_INVITE.key).getSummary()));
+            // Telegram Features and Invite Friends show until the switch is turned on.
+            assertFalse(Settings.HIDE_FEATURES_AND_INVITE.key,
+                    ((SwitchPreference) page.findPreference(Settings.HIDE_FEATURES_AND_INVITE.key)).isChecked());
+            assertEquals("Add Repeat to the message menu", String.valueOf(page.findPreference(Settings.MESSAGE_MENU_REPEAT.key).getTitle()));
+            assertEquals("Adds Repeat under Forward in a message's menu. It sends the same message "
+                    + "again to the chat. Not shown in protected or secret chats.",
+                    String.valueOf(page.findPreference(Settings.MESSAGE_MENU_REPEAT.key).getSummary()));
+            // The message menu stays as Telegram builds it until the switch is turned on.
+            assertFalse(Settings.MESSAGE_MENU_REPEAT.key,
+                    ((SwitchPreference) page.findPreference(Settings.MESSAGE_MENU_REPEAT.key)).isChecked());
+            assertEquals("Keep deleted messages", String.valueOf(page.findPreference(Settings.KEEP_DELETED_MESSAGES.key).getTitle()));
+            assertEquals("Messages others delete stay in your chat on this phone, marked deleted next to the time. "
+                    + "Your own deletes and disappearing messages work as usual.",
+                    String.valueOf(page.findPreference(Settings.KEEP_DELETED_MESSAGES.key).getSummary()));
+            // Telegram removes a message another person deletes until the switch is turned on.
+            assertFalse(Settings.KEEP_DELETED_MESSAGES.key,
+                    ((SwitchPreference) page.findPreference(Settings.KEEP_DELETED_MESSAGES.key)).isChecked());
+            assertEquals("Ask before sending a sticker", String.valueOf(page.findPreference(Settings.ASK_BEFORE_STICKER.key).getTitle()));
+            assertEquals("Asks Send or Cancel before a sticker you tap goes into a chat. Cancel drops it. Scheduled "
+                    + "stickers go out without asking.",
+                    String.valueOf(page.findPreference(Settings.ASK_BEFORE_STICKER.key).getSummary()));
+            // Stickers, GIFs, recordings and calls go out without a question until the switch is turned on.
+            assertFalse(Settings.ASK_BEFORE_STICKER.key,
+                    ((SwitchPreference) page.findPreference(Settings.ASK_BEFORE_STICKER.key)).isChecked());
+            assertEquals("Turn off beta debug logs", String.valueOf(page.findPreference(Settings.BETA_LOGS_OFF.key).getTitle()));
+            assertEquals("Telegram Beta keeps debug logs on your phone all the time, its connection log included, "
+                            + "and its own debug menu can't stop that. This stops them. Logs already saved stay until you "
+                            + "clear them, and the regular build doesn't keep them, so nothing changes there. Restart "
+                            + "Telegram to see the change.",
+                    String.valueOf(page.findPreference(Settings.BETA_LOGS_OFF.key).getSummary()));
+            // The beta keeps writing its logs until the switch is turned on.
+            assertFalse(Settings.BETA_LOGS_OFF.key,
+                    ((SwitchPreference) page.findPreference(Settings.BETA_LOGS_OFF.key)).isChecked());
+            assertEquals("Translate with an outside service", String.valueOf(page.findPreference(Settings.OUTSIDE_TRANSLATE.key).getTitle()));
+            assertEquals("Adds Translate here to a message's menu and Translate this chat to a chat's menu, using "
+                            + "the translation service you choose. The text you ask to translate is sent to that service, "
+                            + "one message at a time. Nothing leaves your phone until "
+                            + "you turn a chat or message on.",
+                    String.valueOf(page.findPreference(Settings.OUTSIDE_TRANSLATE.key).getSummary()));
+            // Messages stay as sent until a chat or message is turned on.
+            assertFalse(Settings.OUTSIDE_TRANSLATE.key,
+                    ((SwitchPreference) page.findPreference(Settings.OUTSIDE_TRANSLATE.key)).isChecked());
+            assertEquals("Search, Direct messages and Info leave the bar at the bottom of a channel. Mute and Join stay, "
+                            + "and tapping the channel's name at the top still opens its info. A channel picks this up the "
+                            + "next time you open it.",
+                    String.valueOf(page.findPreference(Settings.HIDE_CHANNEL_BUTTONS.key).getSummary()));
+            assertEquals("Your picture next to the message box goes away in groups and channels where you could post as "
+                            + "a channel, while you're posting as yourself. Once you pick a channel it shows again, so you "
+                            + "can always see who you're posting as. To pick one, turn this off first. A chat picks this up "
+                            + "the next time you open it.",
+                    String.valueOf(page.findPreference(Settings.HIDE_SEND_AS.key).getSummary()));
+            // A channel's bar and the message box stay stock until their switches are turned on.
+            assertFalse(((SwitchPreference) page.findPreference(Settings.HIDE_CHANNEL_BUTTONS.key)).isChecked());
+            assertFalse(((SwitchPreference) page.findPreference(Settings.HIDE_SEND_AS.key)).isChecked());
+            assertEquals("Hide Contacts tab", String.valueOf(page.findPreference(Settings.HIDE_CONTACTS_TAB.key).getTitle()));
+            assertEquals("The Contacts tab leaves the bar at the bottom of the main screen, and swiping doesn't open its "
+                            + "page either. The Calls or Settings tab stays as Telegram has it, and the chat list's new "
+                            + "message button still opens your contacts. Restart Telegram to see the change.",
+                    String.valueOf(page.findPreference(Settings.HIDE_CONTACTS_TAB.key).getSummary()));
+            // The main screen keeps its Contacts tab until the switch is turned on.
+            assertFalse(((SwitchPreference) page.findPreference(Settings.HIDE_CONTACTS_TAB.key)).isChecked());
+            assertEquals("Ask before sending a GIF", String.valueOf(page.findPreference(Settings.ASK_BEFORE_GIF.key).getTitle()));
+            assertEquals("Asks Send or Cancel before a GIF you tap goes into a chat. Cancel drops it. Scheduled GIFs "
+                    + "go out without asking.",
+                    String.valueOf(page.findPreference(Settings.ASK_BEFORE_GIF.key).getSummary()));
+            assertFalse(Settings.ASK_BEFORE_GIF.key,
+                    ((SwitchPreference) page.findPreference(Settings.ASK_BEFORE_GIF.key)).isChecked());
+            assertEquals("Ask before sending a voice or video message", String.valueOf(page.findPreference(Settings.ASK_BEFORE_VOICE_VIDEO.key).getTitle()));
+            assertEquals("Asks Send or Cancel before a voice or video message you recorded goes out. Cancel throws the"
+                    + " recording away.",
+                    String.valueOf(page.findPreference(Settings.ASK_BEFORE_VOICE_VIDEO.key).getSummary()));
+            assertFalse(Settings.ASK_BEFORE_VOICE_VIDEO.key,
+                    ((SwitchPreference) page.findPreference(Settings.ASK_BEFORE_VOICE_VIDEO.key)).isChecked());
+            assertEquals("Ask before starting a call", String.valueOf(page.findPreference(Settings.ASK_BEFORE_CALL.key).getTitle()));
+            assertEquals("Asks Call or Cancel before the call button in a chat or on a profile starts a call.",
+                    String.valueOf(page.findPreference(Settings.ASK_BEFORE_CALL.key).getSummary()));
+            assertFalse(Settings.ASK_BEFORE_CALL.key,
+                    ((SwitchPreference) page.findPreference(Settings.ASK_BEFORE_CALL.key)).isChecked());
+            assertEquals("Add Copy photo to the message menu", String.valueOf(page.findPreference(Settings.MESSAGE_MENU_COPY_PHOTO.key).getTitle()));
+            assertEquals("Adds Copy photo to a downloaded photo's menu, so you can paste the picture "
+                    + "into another app. Not shown in protected or secret chats.",
+                    String.valueOf(page.findPreference(Settings.MESSAGE_MENU_COPY_PHOTO.key).getSummary()));
+            // Each of the menu's items stays out until its own switch is turned on.
+            assertFalse(Settings.MESSAGE_MENU_COPY_PHOTO.key,
+                    ((SwitchPreference) page.findPreference(Settings.MESSAGE_MENU_COPY_PHOTO.key)).isChecked());
+            assertEquals("Add Message details to the message menu", String.valueOf(page.findPreference(Settings.MESSAGE_MENU_DETAILS.key).getTitle()));
+            assertEquals("Adds Message details to a message's menu. It shows IDs, send and edit times, "
+                    + "where it was forwarded from, and file info.",
+                    String.valueOf(page.findPreference(Settings.MESSAGE_MENU_DETAILS.key).getSummary()));
+            // Each of the menu's items stays out until its own switch is turned on.
+            assertFalse(Settings.MESSAGE_MENU_DETAILS.key,
+                    ((SwitchPreference) page.findPreference(Settings.MESSAGE_MENU_DETAILS.key)).isChecked());
+            assertEquals("Add Quick forward to the message menu", String.valueOf(page.findPreference(Settings.MESSAGE_MENU_QUICK_FORWARD.key).getTitle()));
+            assertEquals("Adds Quick forward to a message's menu. One tap sends it to Saved Messages or"
+                    + " a recent chat. Not in protected or secret chats.",
+                    String.valueOf(page.findPreference(Settings.MESSAGE_MENU_QUICK_FORWARD.key).getSummary()));
+            assertFalse(Settings.MESSAGE_MENU_QUICK_FORWARD.key,
+                    ((SwitchPreference) page.findPreference(Settings.MESSAGE_MENU_QUICK_FORWARD.key)).isChecked());
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            for (Preference row : rows) {
+                String text = row.getTitle() + " " + row.getSummary();
+                assertFalse("\"" + text + "\" names Facebook, Meta, Instagram or Threads",
+                        text.contains("Facebook") || text.contains("Meta") || text.contains("Instagram") || text.contains("Threads"));
+            }
+        }
+    }
+
+    /**
+     * Keep deleted messages brings its way out: a row right under the switch that acts on the tap,
+     * with no chevron and no question, and says what happened in a notice.
+     */
+    @Test
+    public void clearKeptMessagesComesWithKeepDeletedAndActsAtOnce() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        PatchFamily.inBuildForTests.remove(PatchFamily.KEEP_DELETED_MESSAGES);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertNull(pageOf(controller).findPreference(HushTelegramPreferenceFragment.CLEAR_KEPT));
+        }
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.KEEP_DELETED_MESSAGES);
+        ShadowToast.reset();
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            List<Preference> rows = new ArrayList<>();
+            collect(pageOf(controller).getPreferenceScreen(), rows);
+            Preference clear = rows.get(indexOfKey(rows, Settings.KEEP_DELETED_MESSAGES.key) + 1);
+            assertEquals(HushTelegramPreferenceFragment.CLEAR_KEPT, clear.getKey());
+            assertEquals("Clear kept messages", String.valueOf(clear.getTitle()));
+            assertEquals("Deletes the messages this phone kept after others deleted them, in every account, the way "
+                    + "Telegram would have.", String.valueOf(clear.getSummary()));
+            assertEquals("Conversations", String.valueOf(clear.getParent().getTitle()));
+            assertTrue("a tap acts, so no chevron", ((ImmediateAction) clear).actsOnTap());
+            assertFalse("it stores nothing", clear.isPersistent());
+
+            // A test JVM has no Telegram, so no account can be read: nothing is cleared, the notice
+            // says so, and the failure is in the report rather than in a crash.
+            assertTrue(clear.getOnPreferenceClickListener().onPreferenceClick(clear));
+            assertEquals("There are no kept messages to clear.", ShadowToast.getTextOfLatestToast());
+            assertTrue(HookStatus.missing(FamilyNames.KEEP_DELETED_MESSAGES).toString().contains("accounts"));
+        } finally {
+            HookStatus.clear();
+        }
+    }
+
+    /**
+     * Hide messages by keyword brings a row for each list under its switch. A tap opens the list;
+     * Save keeps the dialog and what was typed when a line can't be used, and saves the list
+     * trimmed when every line can.
+     */
+    @Test
+    public void theFilterListsComeWithHideByKeywordAndSaveOnlyWhatWorks() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        PatchFamily.inBuildForTests.remove(PatchFamily.HIDE_BY_KEYWORD);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertNull(pageOf(controller).findPreference(FilterEditor.GROUPS));
+            assertNull(pageOf(controller).findPreference(FilterEditor.CHANNELS));
+        }
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.HIDE_BY_KEYWORD);
+        ShadowToast.reset();
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            List<Preference> rows = new ArrayList<>();
+            collect(pageOf(controller).getPreferenceScreen(), rows);
+            int toggle = indexOfKey(rows, Settings.HIDE_BY_KEYWORD.key);
+            assertEquals(FilterEditor.GROUPS, rows.get(toggle + 1).getKey());
+            assertEquals(FilterEditor.CHANNELS, rows.get(toggle + 2).getKey());
+            Preference groups = rows.get(toggle + 1);
+            assertEquals("Conversations", String.valueOf(groups.getParent().getTitle()));
+            assertFalse("it stores nothing itself", groups.isPersistent());
+
+            assertTrue(groups.getOnPreferenceClickListener().onPreferenceClick(groups));
+            ShadowLooper.idleMainLooper();
+            AlertDialog editor = (AlertDialog) ShadowAlertDialog.getLatestDialog();
+            assertTrue(editor.isShowing());
+            assertEquals("Filters for groups", String.valueOf(shadowOf(editor).getTitle()));
+            EditText field = editor.findViewById(android.R.id.edit);
+            assertEquals("", field.getText().toString());
+
+            field.setText("spam\n\n/(a+)+/");
+            editor.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            ShadowLooper.idleMainLooper();
+            assertTrue("a line that can't be used keeps the dialog", editor.isShowing());
+            assertEquals("Line 3 may be slow on long messages. Try a simpler pattern.", ShadowToast.getTextOfLatestToast());
+            assertEquals("", Settings.MESSAGE_FILTERS_GROUPS.savedValue());
+
+            field.setText("/(unclosed/");
+            editor.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            ShadowLooper.idleMainLooper();
+            assertEquals("Line 1 isn't a valid regex. Fix it or take off the slashes.", ShadowToast.getTextOfLatestToast());
+
+            StringBuilder wide = new StringBuilder();
+            String line = new String(new char[MessageFilters.MAX_FILTER_CHARS]).replace('\0', '字');
+            for (int i = 0; i < MessageFilters.MAX_FILTERS; i++) wide.append(line).append('\n');
+            field.setText(wide);
+            editor.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            ShadowLooper.idleMainLooper();
+            assertTrue("a list too big for a settings file keeps the dialog", editor.isShowing());
+            assertEquals("This list is too long for a settings file. Remove a few lines.",
+                    ShadowToast.getTextOfLatestToast());
+            assertEquals("", Settings.MESSAGE_FILTERS_GROUPS.savedValue());
+
+            field.setText("spam");
+            try (FailingStore ignored = FailingStore.install(FailingStore.Fault.COMMIT_FALSE)) {
+                editor.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                ShadowLooper.idleMainLooper();
+            }
+            assertTrue("a save that fails keeps the dialog", editor.isShowing());
+            assertEquals("Couldn't save the filters. Try again in a moment.", ShadowToast.getTextOfLatestToast());
+            assertEquals("No filters yet.", String.valueOf(groups.getSummary()));
+
+            field.setText("  spam \n\n/\\bgiveaway\\b/\n");
+            editor.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            ShadowLooper.idleMainLooper();
+            assertFalse(editor.isShowing());
+            assertEquals("Filters saved.", ShadowToast.getTextOfLatestToast());
+            assertEquals("spam\n/\\bgiveaway\\b/", Settings.MESSAGE_FILTERS_GROUPS.savedValue());
+            assertEquals("2 filters.", String.valueOf(groups.getSummary()));
+            assertEquals("the other list is its own", "", Settings.MESSAGE_FILTERS_CHANNELS.savedValue());
+        } finally {
+            Settings.MESSAGE_FILTERS_GROUPS.resetToDefault();
+            Settings.MESSAGE_FILTERS_CHANNELS.resetToDefault();
+        }
+    }
+
+    /**
+     * Translate with an outside service brings a Translation service row under its switch. A tap
+     * opens the address, model and key; Save keeps the dialog when one can't be used, and Use
+     * Google forgets the key. The key is kept in the outside translate's own file, never in the
+     * settings the backup reads.
+     */
+    @Test
+    public void theTranslationServiceRowSavesAnAiServiceAndUseGoogleForgetsTheKey() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        PatchFamily.inBuildForTests.remove(PatchFamily.OUTSIDE_TRANSLATE);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertNull(pageOf(controller).findPreference(TranslateServiceEditor.KEY));
+        }
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.OUTSIDE_TRANSLATE);
+        android.content.SharedPreferences file = app.hushtelegram.extension.shared.Utils.getContext()
+                .getSharedPreferences("hushtelegram_outside_translate", 0);
+        file.edit().clear().commit();
+        app.hushtelegram.extension.telegram.misc.OutsideTranslateForTests.reset();
+        ShadowToast.reset();
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            List<Preference> rows = new ArrayList<>();
+            collect(pageOf(controller).getPreferenceScreen(), rows);
+            int toggle = indexOfKey(rows, Settings.OUTSIDE_TRANSLATE.key);
+            Preference row = rows.get(toggle + 1);
+            assertEquals(TranslateServiceEditor.KEY, row.getKey());
+            assertEquals("Translation service", String.valueOf(row.getTitle()));
+            assertEquals("Google's web translate. Tap to use an AI service with your own key.", String.valueOf(row.getSummary()));
+            assertFalse("it stores nothing itself", row.isPersistent());
+
+            assertTrue(row.getOnPreferenceClickListener().onPreferenceClick(row));
+            ShadowLooper.idleMainLooper();
+            AlertDialog editor = (AlertDialog) ShadowAlertDialog.getLatestDialog();
+            assertTrue(editor.isShowing());
+            assertEquals("Translation service", String.valueOf(shadowOf(editor).getTitle()));
+            EditText address = editor.findViewById(android.R.id.text1);
+            EditText model = editor.findViewById(android.R.id.text2);
+            EditText key = editor.findViewById(android.R.id.edit);
+            assertEquals("https://api.openai.com/v1", address.getText().toString());
+            assertEquals("gpt-4o-mini", model.getText().toString());
+            assertEquals("", key.getText().toString());
+            assertTrue("the key field is masked",
+                    (key.getInputType() & android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD) != 0);
+            assertEquals("no autofill service is offered the key", android.view.View.IMPORTANT_FOR_AUTOFILL_NO,
+                    key.getImportantForAutofill());
+
+            editor.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            ShadowLooper.idleMainLooper();
+            assertTrue("no key keeps the dialog", editor.isShowing());
+            assertEquals("Type your API key, or tap Use Google.", ShadowToast.getTextOfLatestToast());
+
+            address.setText("http://api.example.com/v1");
+            key.setText("sk-test-123");
+            editor.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            ShadowLooper.idleMainLooper();
+            assertTrue("a key never goes out over plain http", editor.isShowing());
+            assertEquals("The address has to start with https://.", ShadowToast.getTextOfLatestToast());
+            assertFalse(file.contains("ai_key"));
+
+            address.setText(" https://openrouter.ai/api/v1 ");
+            model.setText("deepseek/deepseek-chat");
+            editor.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            ShadowLooper.idleMainLooper();
+            assertFalse(editor.isShowing());
+            assertEquals("Translation service saved.", ShadowToast.getTextOfLatestToast());
+            assertEquals("Your AI service at openrouter.ai, model deepseek/deepseek-chat.", String.valueOf(row.getSummary()));
+            assertEquals("sk-test-123", file.getString("ai_key", null));
+            assertEquals("https://openrouter.ai/api/v1", file.getString("ai_address", null));
+            // Nothing of the service is in the settings a backup or the report reads.
+            for (String saved : app.hushtelegram.extension.shared.Utils.getContext()
+                    .getSharedPreferences(app.hushtelegram.extension.shared.settings.Setting.PREFERENCES_NAME, 0).getAll().keySet()) {
+                assertFalse(saved, saved.contains("ai_") || saved.contains("translate_service"));
+            }
+
+            assertTrue(row.getOnPreferenceClickListener().onPreferenceClick(row));
+            ShadowLooper.idleMainLooper();
+            editor = (AlertDialog) ShadowAlertDialog.getLatestDialog();
+            assertEquals("the saved key comes back masked", "sk-test-123",
+                    ((EditText) editor.findViewById(android.R.id.edit)).getText().toString());
+            editor.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+            ShadowLooper.idleMainLooper();
+            assertFalse(editor.isShowing());
+            assertEquals("Back to Google's web translate.", ShadowToast.getTextOfLatestToast());
+            assertEquals("Google's web translate. Tap to use an AI service with your own key.", String.valueOf(row.getSummary()));
+            assertFalse("Use Google forgets the key", file.contains("ai_key"));
+        } finally {
+            file.edit().clear().commit();
+            app.hushtelegram.extension.telegram.misc.OutsideTranslateForTests.reset();
+        }
+    }
+
+    /**
+     * Change sticker size brings a row for the size under its switch. A tap lists the four sizes
+     * with the saved one checked, and a pick saves it at once and closes the list.
+     */
+    @Test
+    public void theStickerSizeRowListsTheSizesAndSavesThePick() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        PatchFamily.inBuildForTests.remove(PatchFamily.CHANGE_STICKER_SIZE);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertNull(pageOf(controller).findPreference(HushTelegramPreferenceFragment.STICKER_SIZE_ROW));
+        }
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.CHANGE_STICKER_SIZE);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            List<Preference> rows = new ArrayList<>();
+            collect(pageOf(controller).getPreferenceScreen(), rows);
+            int toggle = indexOfKey(rows, Settings.CHANGE_STICKER_SIZE.key);
+            Preference size = rows.get(toggle + 1);
+            assertEquals(HushTelegramPreferenceFragment.STICKER_SIZE_ROW, size.getKey());
+            assertEquals("Look and feel", String.valueOf(size.getParent().getTitle()));
+            assertFalse("it stores nothing itself", size.isPersistent());
+
+            assertTrue(size.getOnPreferenceClickListener().onPreferenceClick(size));
+            ShadowLooper.idleMainLooper();
+            AlertDialog list = (AlertDialog) ShadowAlertDialog.getLatestDialog();
+            assertTrue(list.isShowing());
+            assertEquals("Sticker size", String.valueOf(shadowOf(list).getTitle()));
+            ListView choices = list.getListView();
+            assertEquals(4, choices.getCount());
+            List<String> labels = new ArrayList<>();
+            for (int i = 0; i < choices.getCount(); i++) labels.add(String.valueOf(choices.getAdapter().getItem(i)));
+            assertEquals(Arrays.asList("50%", "75%", "125%", "150%"), labels);
+            assertEquals("the saved size is checked", 1, choices.getCheckedItemPosition());
+
+            shadowOf(list).clickOnItem(3);
+            ShadowLooper.idleMainLooper();
+            assertFalse(list.isShowing());
+            assertEquals(150, (int) Settings.STICKER_SIZE.savedValue());
+            assertEquals("150% of Telegram's size", String.valueOf(size.getSummary()));
+            assertFalse("picking a size leaves the switch alone", Settings.CHANGE_STICKER_SIZE.savedValue());
+        } finally {
+            Settings.STICKER_SIZE.resetToDefault();
+        }
+    }
+
+    @Test
+    public void aListThatIsTooLongOrHasALongLineIsSaid() {
+        StringBuilder many = new StringBuilder();
+        for (int i = 0; i <= app.hushtelegram.extension.telegram.misc.MessageFilters.MAX_FILTERS; i++) many.append("word").append(i).append('\n');
+        assertEquals("A list holds up to 100 filters.", FilterEditor.refusal(many.toString()));
+        assertEquals("Line 2 is longer than 200 characters.",
+                FilterEditor.refusal("ok\n" + new String(new char[201]).replace('\0', 'x')));
+        assertNull(FilterEditor.refusal(""));
+        assertNull(FilterEditor.refusal("\n  \n"));
+    }
+
+    /** Its row says nothing leaves the phone until a chat or message is turned on, so off forgets them. */
+    @Test
+    public void switchingOutsideTranslateOffForgetsTheChatsTurnedOn() {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.OUTSIDE_TRANSLATE);
+        Settings.OUTSIDE_TRANSLATE.save(true);
+        app.hushtelegram.extension.telegram.misc.OutsideTranslateForTests.reset();
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertTrue(OutsideTranslateForTests.toggleChat(7, 42));
+            SwitchPreference row = (SwitchPreference) pageOf(controller).findPreference(Settings.OUTSIDE_TRANSLATE.key);
+            assertTrue(row.getOnPreferenceChangeListener().onPreferenceChange(row, Boolean.TRUE));
+            assertTrue("switching on forgot the chat", OutsideTranslateForTests.chatOn(7, 42));
+            assertTrue(row.getOnPreferenceChangeListener().onPreferenceChange(row, Boolean.FALSE));
+            app.hushtelegram.extension.telegram.misc.OutsideTranslateForTests.reset();
+            assertFalse(OutsideTranslateForTests.chatOn(7, 42));
+        } finally {
+            Settings.OUTSIDE_TRANSLATE.resetToDefault();
+            app.hushtelegram.extension.telegram.misc.OutsideTranslateForTests.reset();
+        }
+    }
+
+    @Test
+    public void localNotificationFactsStayReadableWhenTheRepairIsOffOrPaused() {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.REPAIR_FIREBASE_PUSH);
+        Settings.REPAIR_FIREBASE_PUSH.save(false);
+        for (HushTelegramPause.Reason reason : HushTelegramPause.Reason.values()) {
+            PauseForTests.pause(reason);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                Preference status = pageOf(controller).findPreference("local_notification_status");
+                assertNotNull("local facts must remain visible with repair off and Pause " + reason, status);
+                assertEquals("Notification status on this phone", status.getTitle());
+                assertTrue("local status opens details and Android settings", status.isSelectable());
+                assertFalse("local facts must not become a saved preference", status.isPersistent());
+                assertTrue(String.valueOf(status.getSummary()), String.valueOf(status.getSummary()).contains("Notification permission:"));
+                assertTrue(String.valueOf(status.getSummary()), String.valueOf(status.getSummary()).contains("Signed-in accounts: Unknown"));
+                assertTrue(String.valueOf(status.getSummary()), String.valueOf(status.getSummary()).contains("Tap for details and Android settings."));
+                status.getOnPreferenceClickListener().onPreferenceClick(status);
+                AlertDialog details = ShadowAlertDialog.getLatestAlertDialog();
+                assertTrue(String.valueOf(shadowOf(details).getMessage()).contains("Accounts Telegram confirmed for notifications: Unknown"));
+                details.dismiss();
+            }
+            PauseForTests.resume();
+        }
+        Settings.REPAIR_FIREBASE_PUSH.resetToDefault();
+    }
+
+    @Test
+    public void omittedRepairHasNoLocalNotificationRowOrUnrelatedNotificationControls() {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.HIDE_ADS);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            assertEquals(null, page.findPreference("local_notification_status"));
+            assertEquals(null, page.findPreference(Settings.REPAIR_FIREBASE_PUSH.key));
+            assertFalse(sections(page).contains("Notifications"));
+        }
+    }
+
+    /** Partial target matches used to show the complete-build promise beside the family switch. */
+    @Test
+    public void partialBuildRowsNameTheirSurvivingAndMissingCoverage() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        for (PatchFamily.Capability missing : PatchFamily.Capability.values()) {
+            Set<PatchFamily.Capability> installed = EnumSet.allOf(PatchFamily.Capability.class);
+            installed.remove(missing);
+            PatchFamily.capabilitiesForTests = installed;
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                HushTelegramPreferenceFragment page = pageOf(controller);
+                String summary = String.valueOf(page.findPreference(missing.family.switches.get(0).key).getSummary());
+                if (missing.onlyWhereCarried) {
+                    // Telegram's regular build carries no Firebase reporters, so leaving one out isn't partial.
+                    assertFalse(summary, summary.startsWith("This patched app"));
+                    assertFalse(summary, summary.contains(missing.label));
+                } else if (missing.family.expectedCapabilities().size() == 1) {
+                    assertEquals("This patched app doesn't change " + missing.label + ".", summary);
+                } else {
+                    assertTrue(summary, summary.startsWith("This patched app changes "));
+                    assertTrue(summary, summary.endsWith(" but not " + missing.label + "."));
+                    for (PatchFamily.Capability covered : missing.family.expectedCapabilities()) {
+                        if (covered != missing) assertTrue(summary, summary.contains(covered.label));
+                    }
+                    assertFalse(summary, summary.contains("from the next time Telegram starts"));
+                }
+                assertTrue("a build family's configuration switch was disabled", page.findPreference(missing.family.switches.get(0).key).isEnabled());
+            }
+        }
+
+        // The regular build: every usage report hooked and no Firebase reporter to stop, so the row doesn't mention them.
+        Set<PatchFamily.Capability> regular = EnumSet.allOf(PatchFamily.Capability.class);
+        regular.remove(PatchFamily.Capability.CRASH_REPORTS);
+        regular.remove(PatchFamily.Capability.SESSION_REPORTS);
+        PatchFamily.capabilitiesForTests = regular;
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            assertEquals("Stops usage reports to Telegram, like how long you read each channel post and what you tap "
+                    + "on Premium screens. Messages and calls work as before.",
+                    String.valueOf(page.findPreference(Settings.DISABLE_ANALYTICS.key).getSummary()));
+        }
+
+        PatchFamily.capabilitiesForTests = EnumSet.noneOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            assertEquals("This patched app doesn't change "
+                            + L10n.join(Arrays.asList("channel ads", "video ads", "search ads")) + ".",
+                    String.valueOf(page.findPreference(Settings.HIDE_ADS.key).getSummary()));
+            assertEquals("This patched app doesn't change " + L10n.join(Arrays.asList(
+                            "channel read metrics", "Premium promo views",
+                            "Premium promo taps", "Premium promo accepts", "Premium promo failures", "dual camera reports")) + ".",
+                    String.valueOf(page.findPreference(Settings.DISABLE_ANALYTICS.key).getSummary()));
+        }
+    }
+
+    @Test
+    public void thePausedCardSaysWhatStaysInForEveryReason() {
+        for (HushTelegramPause.Reason why : HushTelegramPause.Reason.values()) {
+            String summary = HushTelegramPreferenceFragment.pausedSummary(why, "org.telegram.messenger.web");
+            assertFalse(why + ": " + summary, UNPATCHED.matcher(summary).find());
+            assertTrue(why + ": " + summary, summary.contains("Edits made when you patched stay in"));
+            // Debug logging is kept as saved while paused, so the card can't say every switch is off.
+            assertTrue(why + ": " + summary, summary.contains("Every switch except Debug logging"));
+        }
+
+        // The marker counts only in the app's own files folder, and the card names that folder,
+        // not the one above it a person finds first. The folder is isolated, so a right-to-left
+        // sentence keeps the path in the order it was written.
+        String pkg = RuntimeEnvironment.getApplication().getPackageName();
+        assertTrue(HushTelegramPreferenceFragment.pausedSummary(HushTelegramPause.Reason.MARKER_FILE, pkg)
+                .contains("in " + L10n.isolate("Android/data/" + pkg + "/files") + " paused HushTelegram"));
+
+        PauseForTests.pause(HushTelegramPause.Reason.CRASH_LOOP);
+        // A crash-loop pause comes from safe mode, which stays on for the next start too. The card
+        // reads that to say whether the next start still runs paused.
+        BaseSettings.SAFE_MODE.save(true);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Preference card = rowsOf(controller).get(0);
+            assertEquals("HushTelegram is paused", String.valueOf(card.getTitle()));
+            assertEquals(HushTelegramPreferenceFragment.pausedSummary(HushTelegramPause.Reason.CRASH_LOOP, pkg)
+                    + " Tap to turn it back on.", String.valueOf(card.getSummary()));
+        }
+    }
+
+    /**
+     * A version is a value set into a sentence, so the row that shows one isolates it: in a
+     * right-to-left sentence "449.0.0.54.82" then keeps the order it was written in. The status
+     * card leaves the versions to the About page and says only whether the controls are active.
+     */
+    @Test
+    public void theVersionRowsIsolateTheVersions() {
+        android.content.Context context = RuntimeEnvironment.getApplication();
+        Shadows.shadowOf(context.getPackageManager())
+                .getInternalMutablePackageInfo(context.getPackageName()).versionName = "449.0.0.54.82";
+        String threads = app.hushtelegram.extension.shared.Utils.getAppVersionName();
+        assertTrue("no Telegram version to look for", threads != null && !threads.isEmpty());
+
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            List<Preference> rows = rowsOf(controller);
+            Preference card = rows.get(0);
+            assertEquals("HushTelegram is on", String.valueOf(card.getTitle()));
+            assertEquals("Your switches are working.", String.valueOf(card.getSummary()));
+            Preference version = null;
+            for (Preference row : rows) {
+                if ("Version".contentEquals(row.getTitle())) version = row;
+            }
+            assertNotNull("no Version row", version);
+            assertTrue(String.valueOf(version.getSummary()), String.valueOf(version.getSummary()).contains(L10n.isolate(threads)));
+        }
+    }
+
+    /**
+     * The page's own dialogs are drawn over its activity's window: the list of sections and
+     * Licenses. Open when the page went, on a rotation, Back or Telegram closing, they outlived that
+     * window, which Android reports as a leaked window.
+     */
+    @Test
+    public void thePagesDialogsCloseWhenItsViewGoes() {
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            List<Preference> rows = rowsOf(controller);
+            List<AlertDialog> open = new ArrayList<>();
+            Preference jump = rows.get(indexOfKey(rows, "action_jump_to_section"));
+            jump.getOnPreferenceClickListener().onPreferenceClick(jump);
+            open.add(ShadowAlertDialog.getLatestAlertDialog());
+            Preference licenses = null;
+            for (Preference row : rows) if ("Licenses".contentEquals(row.getTitle())) licenses = row;
+            assertNotNull("no Licenses row", licenses);
+            licenses.getOnPreferenceClickListener().onPreferenceClick(licenses);
+            open.add(ShadowAlertDialog.getLatestAlertDialog());
+
+            List<String> titles = new ArrayList<>();
+            for (AlertDialog dialog : open) {
+                assertTrue(dialog.isShowing());
+                titles.add(String.valueOf(Shadows.shadowOf(dialog).getTitle()));
+            }
+            assertEquals(Arrays.asList("Jump to a section", "Licenses"), titles);
+
+            controller.recreate();
+            ShadowLooper.idleMainLooper();
+
+            for (AlertDialog dialog : open) {
+                assertFalse(Shadows.shadowOf(dialog).getTitle() + " outlived the page", dialog.isShowing());
+            }
+        }
+    }
+
+    /**
+     * NOTICE's underlined headings read as rows of = and - on a phone. On screen each heading is
+     * bold and the rules are gone, and every word of the notice is still there.
+     */
+    @Test
+    public void theLicensesDialogShowsHeadingsInsteadOfRules() {
+        CharSequence shown = HushTelegramPreferenceFragment.noticeForScreen(LicenseNotice.TEXT, Color.WHITE);
+        String text = shown.toString();
+        assertFalse("a rule line is still on screen", Pattern.compile("(?m)^[=-]{3,}$").matcher(text).find());
+        assertFalse("removing the rules left a gap wider than NOTICE's own", text.contains("\n\n\n\n"));
+        assertEquals("words went missing", LicenseNotice.TEXT.replaceAll("(?m)^[=-]{3,}$", "").replaceAll("\\s+", " ").trim(),
+                text.replaceAll("\\s+", " ").trim());
+
+        Spanned spans = (Spanned) shown;
+        List<String> bold = new ArrayList<>();
+        for (StyleSpan span : spans.getSpans(0, spans.length(), StyleSpan.class)) {
+            if (span.getStyle() == Typeface.BOLD) bold.add(text.substring(spans.getSpanStart(span), spans.getSpanEnd(span)));
+        }
+        assertTrue(bold.toString(), bold.containsAll(Arrays.asList(
+                "HushTelegram NOTICE", "Morphe: Project Name Restriction", "Trademarks", "Material Design icons")));
+    }
+
+    private static int indexOfKey(List<Preference> rows, String key) {
+        for (int i = 0; i < rows.size(); i++) {
+            if (key.equals(rows.get(i).getKey())) return i;
+        }
+        return -1;
+    }
+
+    private static String pageOf(PatchFamily family) {
+        try {
+            return ManagerCategories.pageOf(family);
+        } catch (Exception unreadable) {
+            throw new AssertionError(unreadable);
+        }
+    }
+
+    private static HushTelegramPreferenceFragment pageOf(ActivityController<Activity> controller) {
+        HushTelegramPreferenceFragment fragment = new HushTelegramPreferenceFragment();
+        controller.get().getFragmentManager().beginTransaction()
+                .add(android.R.id.content, fragment)
+                .commitNow();
+        return fragment;
+    }
+
+    private static List<Preference> rowsOf(ActivityController<Activity> controller) {
+        List<Preference> rows = new ArrayList<>();
+        collect(pageOf(controller).getPreferenceScreen(), rows);
+        assertFalse("the screen has no rows", rows.isEmpty());
+        return rows;
+    }
+
+    /** The titles of the page's sections, in the order they're drawn. */
+    private static List<String> sections(HushTelegramPreferenceFragment page) {
+        List<String> titles = new ArrayList<>();
+        PreferenceGroup screen = page.getPreferenceScreen();
+        for (int i = 0; i < screen.getPreferenceCount(); i++) {
+            if (screen.getPreference(i) instanceof PreferenceCategory) {
+                titles.add(String.valueOf(screen.getPreference(i).getTitle()));
+            }
+        }
+        return titles;
+    }
+
+    private static void assertReadable(List<Preference> rows) {
+        for (Preference row : rows) {
+            CharSequence title = row.getTitle();
+            assertTrue("a row has no title: " + row.getClass().getSimpleName() + " " + row.getKey(),
+                    title != null && title.toString().trim().length() > 0);
+
+            TypedArray styled = row.getContext().obtainStyledAttributes(
+                    new int[]{android.R.attr.textColorPrimary});
+            try {
+                ColorStateList primary = styled.getColorStateList(0);
+                assertTrue("no primary text color for " + title, primary != null);
+                assertTrue("\"" + title + "\" is drawn dark on the black page",
+                        Color.luminance(primary.getDefaultColor()) > 0.5f);
+            } finally {
+                styled.recycle();
+            }
+        }
+    }
+
+    private static void collect(PreferenceGroup group, List<Preference> rows) {
+        for (int i = 0; i < group.getPreferenceCount(); i++) {
+            Preference preference = group.getPreference(i);
+            if (preference instanceof PreferenceGroup) {
+                collect((PreferenceGroup) preference, rows);
+            } else {
+                rows.add(preference);
+            }
+        }
+    }
+}
